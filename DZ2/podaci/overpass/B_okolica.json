@@ -1,0 +1,93 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-15T21:02:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 8028105036,
+  "lat": 51.5012554,
+  "lon": -0.1766658,
+  "tags": {
+    "historic": "memorial",
+    "inscription": "Sir Malcolm Sargent (1895-1967) Conductor lived and died in a flat in this building",
+    "memorial": "blue_plaque",
+    "name": "Malcolm Sargent",
+    "openplaques:id": "126",
+    "subject:wikidata": "Q731292"
+  }
+},
+{
+  "type": "way",
+  "id": 372860405,
+  "center": {
+    "lat": 51.5010147,
+    "lon": -0.1774100
+  },
+  "tags": {
+    "addr:city": "London",
+    "addr:housenumber": "4",
+    "addr:postcode": "SW7 2AP",
+    "addr:street": "Kensington Gore",
+    "alt_name": "Albert Hall",
+    "amenity": "theatre",
+    "architect": "Francis Fowke, Henry Young Darracott Scott",
+    "architect:wikidata": "Q3378439;Q5730648",
+    "attraction": "music_venue",
+    "building": "yes",
+    "building:part": "no",
+    "fhrs:confidence_management": "0",
+    "fhrs:hygiene": "0",
+    "fhrs:id": "414395",
+    "fhrs:local_authority_id": "01675/4000/0/000",
+    "fhrs:rating": "5",
+    "fhrs:structural": "5",
+    "heritage": "2",
+    "heritage:operator": "Historic England",
+    "heritage:website": "https://historicengland.org.uk/listing/the-list/list-entry/1217742",
+    "inscription_date": "1958-02-24",
+    "listed_status": "Grade I",
+    "name": "Royal Albert Hall",
+    "name:ar": "قاعة ألبرت الملكية",
+    "name:en": "Royal Albert Hall",
+    "name:es": "Royal Albert House",
+    "name:he": "אלברט הול",
+    "name:ja": "ロイヤル・アルバート・ホール",
+    "name:uk": "Альберт-холл",
+    "name:zh": "皇家阿尔伯特音乐厅",
+    "ref:GB:nhle": "1217742",
+    "theatre:genre": "variety",
+    "theatre:type": "concert_hall",
+    "tourism": "attraction",
+    "website": "http://www.royalalberthall.com/",
+    "wheelchair": "yes",
+    "wikidata": "Q193639",
+    "wikipedia": "en:Royal Albert Hall",
+    "year_of_construction": "1867 - 1871"
+  }
+},
+{
+  "type": "relation",
+  "id": 5547383,
+  "center": {
+    "lat": 51.5013573,
+    "lon": -0.1762211
+  },
+  "tags": {
+    "addr:housenumber": "1-30B",
+    "addr:street": "Kensington Gore",
+    "building": "apartments",
+    "building:levels": "7",
+    "name": "Albert Hall Mansions (1-30)",
+    "roof:levels": "2",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
+

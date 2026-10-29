@@ -1,0 +1,106 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-15T21:16:55Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 190427801,
+  "center": {
+    "lat": 39.9813455,
+    "lon": 116.3404875
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "7公寓",
+    "name:zh": "7公寓",
+    "name:zh-Hans": "7公寓",
+    "name:zh-Hant": "7公寓"
+  }
+},
+{
+  "type": "way",
+  "id": 190427811,
+  "center": {
+    "lat": 39.9805408,
+    "lon": 116.3405723
+  },
+  "tags": {
+    "building": "dormitory",
+    "name": "6公寓",
+    "name:zh": "6公寓",
+    "name:zh-Hans": "6公寓",
+    "name:zh-Hant": "6公寓"
+  }
+},
+{
+  "type": "way",
+  "id": 190427995,
+  "center": {
+    "lat": 39.9806112,
+    "lon": 116.3414016
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "chinese",
+    "name": "东区食堂",
+    "name:zh": "东区食堂",
+    "name:zh-Hans": "东区食堂",
+    "name:zh-Hant": "東區食堂"
+  }
+},
+{
+  "type": "way",
+  "id": 265006591,
+  "center": {
+    "lat": 39.9812893,
+    "lon": 116.3413334
+  },
+  "tags": {
+    "building": "yes",
+    "name": "知行北楼",
+    "name:zh": "知行北楼",
+    "name:zh-Hans": "知行北楼",
+    "name:zh-Hant": "知行北樓"
+  }
+},
+{
+  "type": "way",
+  "id": 265006592,
+  "center": {
+    "lat": 39.9809877,
+    "lon": 116.3413923
+  },
+  "tags": {
+    "building": "yes",
+    "name": "知行南楼",
+    "name:zh": "知行南楼",
+    "name:zh-Hans": "知行南楼",
+    "name:zh-Hant": "知行南樓"
+  }
+},
+{
+  "type": "way",
+  "id": 407857811,
+  "center": {
+    "lat": 39.9809981,
+    "lon": 116.3406390
+  },
+  "tags": {
+    "building": "dormitory",
+    "building:levels": "4",
+    "name": "21公寓",
+    "name:zh": "21公寓",
+    "name:zh-Hans": "21公寓",
+    "name:zh-Hant": "21公寓"
+  }
+}
+
+  ]
+}
+

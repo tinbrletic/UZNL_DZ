@@ -1,0 +1,33 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-15T21:12:48Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 8974419546,
+  "lat": 45.3375940,
+  "lon": 14.4258566,
+  "tags": {
+    "addr:housenumber": "58",
+    "addr:postcode": "51000",
+    "addr:street": "Vukovarska ulica",
+    "amenity": "university",
+    "faculty": "computer_science",
+    "int_name": "Faculty of Engineering",
+    "name": "Tehnički fakultet",
+    "name:it": "Facoltà di Ingegneria",
+    "operator": "Sveučilište u Rijeci",
+    "operator:type": "public",
+    "short_name": "RITEH",
+    "website": "https://www.riteh.uniri.hr/"
+  }
+}
+
+  ]
+}
+

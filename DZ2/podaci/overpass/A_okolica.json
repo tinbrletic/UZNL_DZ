@@ -1,0 +1,60 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-05-31T22:37:44Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 1369345657,
+  "lat": 44.9776466,
+  "lon": 14.7378932,
+  "tags": {
+    "check_date": "2025-09-30",
+    "information": "map",
+    "map_size": "site",
+    "map_type": "scheme",
+    "name": "Tlocrt Opatije Sv. Lucije",
+    "tourism": "information"
+  }
+},
+{
+  "type": "node",
+  "id": 9731825555,
+  "lat": 44.9776861,
+  "lon": 14.7379949,
+  "tags": {
+    "hiking": "yes",
+    "information": "guidepost",
+    "name": "Crkva Sv. Lucije",
+    "tourism": "information"
+  }
+},
+{
+  "type": "way",
+  "id": 129395258,
+  "center": {
+    "lat": 44.9777443,
+    "lon": 14.7382521
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "dedicated:wikidata": "Q183240",
+    "denomination": "catholic",
+    "name": "crkva svete Lucije",
+    "religion": "christian",
+    "source": "survey",
+    "start_date": "C11",
+    "wheelchair": "no",
+    "wikidata": "Q4170102",
+    "wikimedia_commons": "File:Crkva_sv_Lucije_08092012_12_roberta_f.jpg"
+  }
+}
+
+  ]
+}
+

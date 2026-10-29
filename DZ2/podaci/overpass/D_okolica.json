@@ -1,0 +1,277 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-15T15:22:01Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 367781375,
+  "lat": 42.3584308,
+  "lon": -71.0572732,
+  "tags": {
+    "addr:state": "MA",
+    "ele": "8",
+    "gnis:feature_id": "1971265",
+    "name": "Freedom Trail National Park Visitor Center",
+    "source": "USGS Geonames",
+    "tourism": "information"
+  }
+},
+{
+  "type": "node",
+  "id": 632018853,
+  "lat": 42.3587814,
+  "lon": -71.0571703,
+  "tags": {
+    "historic": "memorial",
+    "name": "Boston Massacre Site"
+  }
+},
+{
+  "type": "way",
+  "id": 29608515,
+  "center": {
+    "lat": 42.3587304,
+    "lon": -71.0574681
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "208",
+    "addr:postcode": "02109",
+    "addr:state": "MA",
+    "addr:street": "Washington Street",
+    "building": "yes",
+    "building:levels": "2",
+    "building:material": "brick",
+    "check_date:opening_hours": "2023-07-28",
+    "ele": "8",
+    "fee": "yes",
+    "gnis:feature_id": "618412",
+    "height": "20",
+    "historic": "building",
+    "name": "Old State House",
+    "opening_hours": "Mo-Su 10:00-17:00; Jan 01 off; Nov Th[4] off; Dec 25 off",
+    "roof:height": "7",
+    "roof:levels": "1",
+    "roof:shape": "gabled",
+    "source": "esri/Boston_MA_Addresses",
+    "tourism": "museum",
+    "website": "https://revolutionaryspaces.org/",
+    "wikidata": "Q1320533"
+  }
+},
+{
+  "type": "way",
+  "id": 29614103,
+  "center": {
+    "lat": 42.3593391,
+    "lon": -71.0574508
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "28",
+    "addr:postcode": "02108",
+    "addr:state": "MA",
+    "addr:street": "State Street",
+    "building": "office",
+    "building:colour": "#999966",
+    "height": "152",
+    "name": "28 State Street",
+    "source": "esri/Boston_MA_Addresses",
+    "wikidata": "Q4632733",
+    "wikipedia": "en:28 State Street"
+  }
+},
+{
+  "type": "way",
+  "id": 29624824,
+  "center": {
+    "lat": 42.3586122,
+    "lon": -71.0568730
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "31",
+    "addr:postcode": "02109",
+    "addr:state": "MA",
+    "addr:street": "State Street",
+    "building": "office",
+    "building:colour": "#DDDDCC",
+    "building:levels": "10",
+    "building:material": "stone",
+    "name": "Worthington Building",
+    "roof:material": "concrete",
+    "roof:shape": "flat",
+    "source": "esri/Boston_MA_Addresses"
+  }
+},
+{
+  "type": "way",
+  "id": 49733761,
+  "center": {
+    "lat": 42.3585511,
+    "lon": -71.0570872
+  },
+  "tags": {
+    "alt_name": "Second Brazer Building",
+    "building": "office",
+    "building:colour": "#DDDDCC",
+    "building:levels": "11",
+    "building:material": "stone",
+    "fixme": "which name is the primary name?",
+    "name": "27-29 State St",
+    "roof:material": "concrete",
+    "roof:shape": "flat",
+    "source": "Yahoo",
+    "wikidata": "Q7443136",
+    "wikipedia": "en:Second Brazer Building"
+  }
+},
+{
+  "type": "way",
+  "id": 240548825,
+  "center": {
+    "lat": 42.3592629,
+    "lon": -71.0580055
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "1",
+    "addr:postcode": "02108",
+    "addr:state": "MA",
+    "addr:street": "Washington Street",
+    "building": "office",
+    "building:colour": "#DDDDCC",
+    "building:levels": "16",
+    "fixme": "height and levels estimated",
+    "height": "52",
+    "name": "One Washington Mall",
+    "roof:material": "concrete",
+    "roof:shape": "flat",
+    "source": "esri/Boston_MA_Addresses"
+  }
+},
+{
+  "type": "way",
+  "id": 405520324,
+  "center": {
+    "lat": 42.3590137,
+    "lon": -71.0580277
+  },
+  "tags": {
+    "addr:housename": "Ames Building",
+    "addr:housenumber": "1",
+    "addr:street": "Court Street",
+    "building": "dormitory",
+    "building:levels": "13",
+    "height": "56.7",
+    "name": "Suffolk University Ames Building Residence Hall",
+    "notes": "became university dorm in 2019",
+    "old_name": "Ames Boston Hotel",
+    "operator": "Suffolk University",
+    "wikidata": "Q470245"
+  }
+},
+{
+  "type": "way",
+  "id": 816291661,
+  "center": {
+    "lat": 42.3580867,
+    "lon": -71.0575960
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "228-256",
+    "addr:postcode": "02108",
+    "addr:state": "MA",
+    "addr:street": "Washington Street",
+    "building": "office",
+    "building:colour": "#DDDDAA",
+    "building:levels": "42",
+    "height": "121",
+    "name": "One Devonshire Place",
+    "source": "esri/Boston_MA_Addresses",
+    "wikipedia": "en:One Devonshire Place"
+  }
+},
+{
+  "type": "way",
+  "id": 816922979,
+  "center": {
+    "lat": 42.3585285,
+    "lon": -71.0583757
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "201",
+    "addr:postcode": "02108",
+    "addr:state": "MA",
+    "addr:street": "Washington Street",
+    "addr:unit": "5",
+    "alt_name": "BNY Mellon Center",
+    "building": "office",
+    "building:colour": "#555555",
+    "building:levels": "41",
+    "building:part": "yes",
+    "fixme": "height and levels estimated",
+    "height": "183",
+    "name": "One Boston Place",
+    "source": "esri/Boston_MA_Addresses",
+    "wikidata": "Q1636790",
+    "wikipedia": "en:One Boston Place"
+  }
+},
+{
+  "type": "relation",
+  "id": 976514,
+  "center": {
+    "lat": 42.3659236,
+    "lon": -71.0587540
+  },
+  "tags": {
+    "alt_name:ru": "Путь Свободы",
+    "name": "Freedom Trail",
+    "name:he": "שביל החירות",
+    "name:ja": "フリーダムトレイル",
+    "name:ko": "프리덤 트레일",
+    "name:ru": "Тропа Свободы",
+    "name:zh": "自由之路",
+    "operator": "The Freedom Trail Foundation",
+    "roundtrip": "no",
+    "route": "foot",
+    "tourism": "attraction",
+    "type": "route",
+    "website": "https://www.thefreedomtrail.org/",
+    "wikidata": "Q49131",
+    "wikipedia": "en:Freedom Trail"
+  }
+},
+{
+  "type": "relation",
+  "id": 11201448,
+  "center": {
+    "lat": 42.3576166,
+    "lon": -71.0611470
+  },
+  "tags": {
+    "addr:city": "Boston",
+    "addr:housenumber": "73",
+    "addr:postcode": "02108",
+    "addr:state": "MA",
+    "addr:street": "Tremont Street",
+    "amenity": "university",
+    "check_date": "2023-08-29",
+    "education": "university",
+    "name": "Suffolk University",
+    "type": "multipolygon",
+    "website": "https://www.suffolk.edu/"
+  }
+}
+
+  ]
+}
+
