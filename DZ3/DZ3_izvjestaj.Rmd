@@ -1,236 +1,128 @@
 ---
-pagetitle: "DZ3 – Tin Brletić"
 output:
-  html_document:
-    self_contained: true
-    toc: false
-    number_sections: false
-    css: DZ3_stil.css
+  word_document:
+    reference_docx: ../DZ1/DZ1_izvjestaj.docx
 params:
-  pos: ""                                  # prazno = jedina *.pos datoteka u direktoriju
-  rinex: "UPISATI naziv RINEX datoteke"    # npr. GEOP3021x.26o
-  nav: "UPISATI naziv brdc datoteke"       # npr. brdc3020.26n
-  uredaj: "UPISATI model telefona"         # npr. Samsung Galaxy S21
-  mjesto: "otvoreni prostor uz Tehnički fakultet u Rijeci"
-  demo: false                              # true samo za probni prikaz sa sintetičkim podacima
+  rinex: "GEOP3060.26o"
+  nav: "BRDC00WRD_S_20263060000_01D_MN.rnx"
 ---
 
 ```{r postavke, include = FALSE}
+# Izvještaj: Knit -> DZ3_izvjestaj.docx, zatim DZ3_pdf.ps1 -> oblikovanje kao DZ1 i PDF
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
-if (nzchar(params$pos)) dz3_pos <- params$pos
 invisible(capture.output(source("DZ3.R", encoding = "UTF-8")))
-
 f <- function(x, d = 1) formatC(ifelse(abs(x) < 0.5 * 10^-d, 0, x), format = "f", digits = d, decimal.mark = ",")
-pct <- function(p, d = 1) ifelse(is.na(p), "–", paste0(f(100 * p, d), " %"))
+pct <- function(p, d = 0) ifelse(is.na(p), "–", paste0(f(100 * p, d), " %"))
+raspon <- function(x, d = 0) if (f(min(x), d) == f(max(x), d)) f(min(x), d) else paste0(f(min(x), d), "–", f(max(x), d))
 t0 <- min(pos$vrijeme); t1 <- max(pos$vrijeme)
 trajanje <- as.numeric(difftime(t1, t0, units = "hours"))
-doy <- as.integer(format(t0, "%j"))
-interval <- median(diff(as.numeric(pos$vrijeme)))
-ocekivano <- floor(as.numeric(difftime(t1, t0, units = "secs")) / interval) + 1
+epohe <- floor(as.numeric(difftime(t1, t0, units = "secs"))) + 1
 st <- statistika
+H <- usluge$H95
+q3 <- max(abs(unlist(st[c("dN", "dE"), c("Q1", "Q3")])))
+brk <- max(abs(unlist(st[c("dN", "dE"), c("brk_donji", "brk_gornji")])))
+ocj <- c(zadovoljava = "zadovoljava", uvjetno = "uvjetno (praćenje + alternativni PNT)",
+         `ne zadovoljava` = "ne zadovoljava")
 ```
 
-```{r demo, results = "asis"}
-if (params$demo) cat('<div class="upozorenje">PROBNI PRIKAZ SA SINTETIČKIM PODACIMA – NE PREDAVATI</div>')
-```
+::: {custom-style="DZ Ustanova"}
+TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI
+:::
 
-<div class="zaglavlje">
-TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI<br>
+::: {custom-style="DZ Kolegij"}
 Usluge zasnovane na lokaciji
-<div class="naslov">Domaća zadaća 3</div>
-<div class="podnaslov">Analiza primjenjivosti GNSS PNT usluge na temelju opažanja pseudoudaljenosti pametnog telefona (Geo++ RINEX Logger, RTKPOST, R)</div>
-Student: Tin Brletić<br>
-Nastavnik: prof. dr. sc. Renato Filjar<br>
-Rijeka, listopad 2026.
-</div>
+:::
 
-## 1. Cilj i opis istraživanja
+::: {custom-style="DZ Naslov"}
+Domaća zadaća 3
+:::
 
-Točnost određivanja položaja satelitskim sustavom (GNSS PNT) ovisi o prijamniku, anteni, okolini i stanju ionosfere, pa nije unaprijed poznato zadovoljava li ona zahtjeve neke usluge zasnovane na lokaciji. Cilj istraživanja je opisnom statističkom analizom komponenata pogreške određivanja položaja (sjeverne, istočne i nadmorske visine) utvrditi je li GNSS PNT pametnog telefona primjenjiva metoda određivanja položaja za tri usluge iz knjižnice EUSPA *User Needs and Requirements*.
+::: {custom-style="DZ Podnaslov"}
+Primjenjivost GNSS PNT usluge pametnog telefona (Geo++ RINEX Logger, RTKPOST, R)
+:::
 
-Opažanja GNSS pseudoudaljenosti prikupljena su stacionarnim pametnim telefonom tijekom `r f(trajanje, 1)` h. Iz njih je alatom RTKPOST određen položaj u svakoj epohi, a R skriptom izračunate su i analizirane pogreške položaja (kutijasti dijagrami, procijenjene funkcije gustoće vjerojatnosti).
+::: {custom-style="DZ Podaci"}
+**Student:** Tin Brletić
+:::
 
-## 2. Metoda
+::: {custom-style="DZ Podaci"}
+Nastavnik: prof. dr. sc. Renato Filjar
+:::
 
-### 2.1. Prikupljanje opažanja
+::: {custom-style="DZ Datum"}
+Rijeka, studeni 2026.
+:::
 
-```{r tablica_opazanja}
-knitr::kable(data.frame(
-  Stavka = c("Prijamnik", "Aplikacija", "Mjesto", "Datum (dan u godini)",
-             "Razdoblje (GPST)", "Interval opažanja", "Broj rješenja",
-             "RINEX opažanja", "Navigacijska poruka"),
-  Vrijednost = c(params$uredaj, "Geo++ RINEX Logger", params$mjesto,
-                 sprintf("%s (DOY %03d)", format(t0, "%d. %m. %Y."), doy),
-                 sprintf("%s – %s (%s h)", format(t0, "%H:%M:%S"), format(t1, "%H:%M:%S"),
-                         f(trajanje, 2)),
-                 sprintf("%s s", f(interval, 0)),
-                 sprintf("%d od %d epoha (%s)", nrow(pos), ocekivano, pct(nrow(pos) / ocekivano)),
-                 params$rinex,
-                 sprintf("%s (CDDIS, daily/2026/%03d/26n)", params$nav, doy))),
-  caption = "Tablica 1. Podaci o prikupljanju opažanja")
-```
+::: {custom-style="DZ Crta"}
+\
+:::
 
-Telefon je tijekom opažanja mirovao na otvorenom javnom prostoru, zaslonom prema gore. Stvarni položaj prijamnika ne navodi se u izvještaju. Dan u godini određen je alatom gnsscalendar.com, a navigacijska poruka GPS (brdc) preuzeta je s arhive CDDIS za isti dan.
+# 1. Cilj i opis istraživanja
 
-### 2.2. Određivanje položaja (RTKPOST)
+Cilj istraživanja je opisnom statističkom analizom komponenata pogreške određivanja položaja satelitskim sustavom (sjeverne, istočne i visinske) ocijeniti je li **GNSS PNT** pametnog telefona primjenjiv za tri usluge iz knjižnice **EUSPA** *User Needs and Requirements*. Kutijasti dijagrami i procijenjene funkcije gustoće vjerojatnosti pogreške uspoređuju se s najvećom prihvatljivom pogreškom pojedine usluge.
 
-Položaj je određen alatom RTKPOST (RTKLIB) iz RINEX opažanja i navigacijske poruke, samo iz pseudoudaljenosti (Tablica 2, datoteka `DZ3_rtkpost.conf`). Budući da brdc datoteka iz mape 26n sadrži samo navigacijsku poruku GPS, korišteni su samo sateliti GPS na frekvenciji L1.
+# 2. Metoda
 
-```{r tablica_rtkpost}
-knitr::kable(data.frame(
-  Postavka = c("Način rada", "Frekvencija / sustav", "Maska elevacije", "Efemeride",
-               "Ionosfera", "Troposfera", "Izlaz"),
-  Vrijednost = c("Single (SPP, samo pseudoudaljenosti)", "L1 / GPS", "15°",
-                 "brdc (emitirane)", "Klobucharov model (brdc)", "Saastamoinenov model",
-                 "φ, λ [°], elipsoidna visina h [m], GPST")),
-  caption = "Tablica 2. Postavke alata RTKPOST")
-```
+Opažanja GNSS pseudoudaljenosti prikupljena su aplikacijom **Geo++ RINEX Logger** na pametnom telefonu Motorola moto g(8) power, koji je `r sprintf("%d. %d. %s.", as.integer(format(t0, "%d")), as.integer(format(t0, "%m")), format(t0, "%Y"))` tijekom `r f(trajanje, 1)` h (`r format(t0, "%H:%M")`–`r format(t1, "%H:%M")` GPST, interval 1 s) mirovao u zatvorenom prostoru uz prozor. Navigacijska poruka GPS za isti dan (DOY `r format(t0, "%j")`) preuzeta je s arhive BKG jer arhiva CDDIS zahtijeva prijavu. Položaj je određen alatom **RTKPOST** (RTKLIB 2.4.3) samo iz pseudoudaljenosti: način Single, GPS L1, maska elevacije 15°, Klobucharov model ionosfere i Saastamoinenov model troposfere. Postupak u R skripti `DZ3.R`:
 
-### 2.3. Statistička analiza (DZ3.R)
-
-1. Učitavanje rješenja (datoteka .pos) i zadržavanje valjanih rješenja.
-2. Određivanje referentnog položaja: `r if (referenca == "median") "budući da stvarni položaj točke nije geodetski određen, kao referentni položaj uzet je medijan svih rješenja" else "poznate koordinate točke (WGS84, elipsoidna visina)"`.
-3. Pretvorba svakog rješenja u lokalni koordinatni sustav sjever–istok–gore (φ, λ, h → ECEF → ENU) i izračun pogrešaka dN, dE, dU te horizontalne pogreške dH = √(dN² + dE²).
-4. Opisna statistika komponenata, kutijasti dijagrami i procjena funkcija gustoće vjerojatnosti (KDE, Gaussova jezgra).
-5. Usporedba s najvećim prihvatljivim pogreškama usluga: vjerojatnost prekoračenja granice iz procijenjene funkcije gustoće i 95. percentil pogreške.
-
-### 2.4. Izabrane usluge
-
-Zahtjevi na točnost u izvješćima EUSPA zadaju se kao najveća prihvatljiva pogreška za 95 % vremena. Kao i na vježbama, horizontalna granica primjenjuje se na sjevernu i istočnu komponentu, a dodatno i na ukupnu horizontalnu pogrešku dH, koja je mjerodavna jer je i do √2 puta veća od pojedine komponente.
+1. Učitavanje rješenja alata RTKPOST (`r nrow(pos)` rješenja, `r pct(nrow(pos) / epohe)` epoha).
+2. Pretvorba položaja u lokalni sustav sjever–istok–gore oko medijana svih rješenja (stvarni položaj točke nije poznat) i izračun komponenata pogreške dN, dE i dU.
+3. Opisna statistika, kutijasti dijagrami i procjena funkcija gustoće vjerojatnosti (KDE, Gaussova jezgra).
+4. Usporedba s najvećim prihvatljivim pogreškama usluga (Tablica 1): 95. percentil pogreške i vjerojatnost prekoračenja granice iz procijenjene funkcije gustoće.
 
 ```{r tablica_usluge}
 knitr::kable(data.frame(
   Oznaka = usluge$oznaka, Usluga = usluge$usluga,
-  `Horizontalno (95 %)` = paste(usluge$H95, "m"),
-  `Vertikalno (95 %)` = ifelse(is.na(usluge$V95), "–", paste(usluge$V95, "m")),
+  `Horizontalno` = paste(usluge$H95, "m"),
+  `Vertikalno` = ifelse(is.na(usluge$V95), "–", paste(usluge$V95, "m")),
   Izvor = usluge$izvor, check.names = FALSE),
-  caption = "Tablica 3. Izabrane usluge i najveće prihvatljive pogreške")
+  caption = "Tablica 1. Izabrane usluge i najveće prihvatljive pogreške (95 %)")
 ```
 
-## 3. Rezultati
+# 3. Rezultati
 
 ```{r tablica_statistika}
-tab <- data.frame(Komponenta = st$komponenta,
-                  Sredina = f(st$sredina, 2), SD = f(st$sd, 2),
-                  Min = f(st$min, 2), Q1 = f(st$Q1, 2), Medijan = f(st$medijan, 2),
-                  Q3 = f(st$Q3, 2), Max = f(st$max, 2), IQR = f(st$IQR, 2),
-                  Brkovi = paste(f(st$brk_donji, 2), "…", f(st$brk_gornji, 2)),
-                  Izdvojenice = sprintf("%d (%s)", st$izdvojenice, pct(st$izdvojenice / st$n)),
-                  `P95 |e|` = f(st$P95_aps, 2), check.names = FALSE)
-knitr::kable(tab, align = "lrrrrrrrrrrr",
-             caption = sprintf("Tablica 4. Opisna statistika komponenata pogreške [m] (n = %d)", nrow(pos)))
+knitr::kable(data.frame(
+  Komponenta = st$komponenta, Q1 = f(st$Q1), Medijan = f(st$medijan), Q3 = f(st$Q3),
+  IQR = f(st$IQR), Brkovi = paste(f(st$brk_donji), "…", f(st$brk_gornji)),
+  Izdvojenice = pct(st$izdvojenice / st$n, 1), `P95 |e|` = f(st$P95_aps), check.names = FALSE),
+  align = "lrrrrrrr",
+  caption = sprintf("Tablica 2. Opisna statistika komponenata pogreške [m] (n = %d)", nrow(pos)))
 ```
 
-Horizontalna pogreška dH ima medijan `r f(statistika_H[["medijan"]], 2)` m, RMS `r f(statistika_H[["RMS"]], 2)` m i 95. percentil `r f(statistika_H[["P95"]], 2)` m. Tijekom opažanja korišteno je `r min(pos$ns)` do `r max(pos$ns)` satelita GPS (medijan `r median(pos$ns)`).
+Pojedinačna rješenja odstupaju i nekoliko kilometara, pa je prikaz na slikama ograničen na 0,5.–99,5. percentil; statistika obuhvaća sve podatke.
 
-<figure>
-<img src="DZ3_kutijasti.png">
-<figcaption>Slika 1. Kutijasti dijagrami komponenata pogreške s granicama izabranih usluga</figcaption>
-</figure>
+![Slika 1. Kutijasti dijagrami komponenata pogreške s granicama izabranih usluga](DZ3_kutijasti.png){width=16cm}
 
-<figure>
-<img src="DZ3_gustoca.png">
-<figcaption>Slika 2. Procijenjene funkcije gustoće vjerojatnosti komponenata pogreške (oznake na osi: Q1, medijan, Q3)</figcaption>
-</figure>
-
-<figure>
-<img src="DZ3_horizontalno.png" style="max-width: 62%">
-<figcaption>Slika 3. Horizontalna pogreška položaja, 95. percentil i granice izabranih usluga</figcaption>
-</figure>
-
-<figure>
-<img src="DZ3_vremenski_niz.png">
-<figcaption>Slika 4. Komponente pogreške i broj satelita GPS tijekom opažanja</figcaption>
-</figure>
+![Slika 2. Procijenjene funkcije gustoće vjerojatnosti komponenata pogreške s granicama izabranih usluga](DZ3_gustoca.png){width=16cm}
 
 ```{r tablica_usporedba}
 knitr::kable(data.frame(
   Usluga = usporedba$oznaka,
   `P(|dN| > H)` = pct(usporedba$P_kde_dN), `P(|dE| > H)` = pct(usporedba$P_kde_dE),
-  `P(|dU| > V)` = pct(usporedba$P_kde_dU), `P(dH > H)` = pct(usporedba$P_emp_dH),
-  `P95 dH / H` = paste(f(usporedba$P95_dH, 1), "/", usporedba$H95, "m"),
-  `P95 |dU| / V` = ifelse(is.na(usporedba$V95), "–",
-                          paste(f(usporedba$P95_dU, 1), "/", usporedba$V95, "m")),
-  Ocjena = c(zadovoljava = "zadovoljava", uvjetno = "uvjetno (praćenje + alternativni PNT)",
-             `ne zadovoljava` = "ne zadovoljava")[usporedba$ocjena], check.names = FALSE),
-  caption = "Tablica 5. Vjerojatnost prekoračenja najveće prihvatljive pogreške (komponente: iz KDE; dH: empirijski) i 95. percentil pogreške")
+  `P(|dU| > V)` = pct(usporedba$P_kde_dU),
+  `P95 dH / H` = paste(f(usporedba$P95_dH, 0), "/", usporedba$H95, "m"),
+  `P95 |dU| / V` = ifelse(is.na(usporedba$V95), "–", paste(f(usporedba$P95_dU, 0), "/", usporedba$V95, "m")),
+  Ocjena = ocj[usporedba$ocjena], check.names = FALSE),
+  caption = "Tablica 3. Vjerojatnost prekoračenja granice (iz KDE) i 95. percentil pogreške u odnosu na granicu usluge")
 ```
 
-## 4. Interpretacija rezultata
+# 4. Interpretacija rezultata
 
-```{r interpretacija, results = "asis"}
-opis_usluge <- function(i) {
-  u <- usluge[i, ]; r <- usporedba[i, ]
-  H <- u$H95
-  q3 <- max(abs(st[c("dN", "dE"), c("Q1", "Q3")]))
-  brk <- max(abs(st[c("dN", "dE"), c("brk_donji", "brk_gornji")]))
-  tekst <- sprintf("**%s – %s (%s m horizontalno%s).** ", u$oznaka, u$usluga, H,
-                   if (is.na(u$V95)) "" else sprintf(", %s m vertikalno", u$V95))
-  tekst <- paste0(tekst, if (q3 <= H)
-    sprintf("Q1 i Q3 sjeverne i istočne komponente (do %s m) manji su od traženog maksimuma, ", f(q3, 1))
-  else sprintf("Q1 ili Q3 sjeverne i istočne komponente (do %s m) premašuju traženi maksimum, ", f(q3, 1)),
-  if (brk <= H) "a pragovi kutijastog dijagrama (brkovi) ostaju unutar granice. "
-  else sprintf("a pragovi kutijastog dijagrama (do %s m) premašuju granicu. ", f(brk, 1)),
-  sprintf("Procijenjena vjerojatnost prekoračenja granice iznosi %s (sjever) i %s (istok), ",
-          pct(r$P_kde_dN), pct(r$P_kde_dE)),
-  sprintf("a ukupna horizontalna pogreška premašuje granicu u %s epoha (P95 = %s m). ",
-          pct(r$P_emp_dH), f(r$P95_dH, 1)))
-  if (!is.na(u$V95))
-    tekst <- paste0(tekst, sprintf(
-      "Za visinsku komponentu vjerojatnost prekoračenja granice od %s m iznosi %s (P95 = %s m), %s. ",
-      u$V95, pct(r$P_kde_dU), f(r$P95_dU, 1),
-      if (r$P95_dU <= u$V95) "što zadovoljava zahtjev" else "što je daleko iznad zahtjeva"))
-  zakljucak <- switch(r$ocjena,
-    "zadovoljava" = "GNSS PNT je prihvatljiva metoda određivanja položaja za ovu uslugu.",
-    "uvjetno" =
-      "GNSS PNT je prihvatljiva metoda određivanja položaja uz praćenje narušavanja točnosti i alternativnu PNT metodu.",
-    "ne zadovoljava" = "GNSS PNT pametnog telefona (SPP, GPS L1) nije prihvatljiva metoda određivanja položaja za ovu uslugu.")
-  paste0(tekst, "*Zaključak:* ", zakljucak, "\n\n")
-}
-cat(sapply(seq_len(nrow(usluge)), opis_usluge), sep = "")
-```
+Kvartili sjeverne i istočne komponente (do `r f(q3)` m) i pragovi kutijastih dijagrama (do `r f(brk)` m) `r if (q3 > max(H)) "premašuju" else "ne premašuju"` horizontalne granice svih triju usluga (`r min(H)`–`r max(H)` m), a izdvojenice čine `r raspon(100 * st$izdvojenice / st$n)` % podataka svake komponente. Procijenjene funkcije gustoće vjerojatnosti pokazuju vjerojatnost prekoračenja granice od `r raspon(100 * c(usporedba$P_kde_dN, usporedba$P_kde_dE))` % za horizontalne komponente i `r pct(usporedba$P_kde_dU[!is.na(usporedba$P_kde_dU)])` za visinsku komponentu (LPV-200, `r usluge$V95[!is.na(usluge$V95)]` m), dok usluge traže pogrešku unutar granice u 95 % vremena. `r if (all(usporedba$ocjena == "ne zadovoljava")) "GNSS PNT pametnog telefona zato ne zadovoljava zahtjeve nijedne od izabranih usluga." else paste0("Ocjena po uslugama: ", paste(usporedba$oznaka, ocj[usporedba$ocjena], collapse = "; "), ".")`
 
-Značajke statističke razdiobe pogrešaka:
+Glavni uzrok velikih pogrešaka je mjesto opažanja. Uz prozor je vidljiv samo dio neba, pa je korišteno malo satelita (medijan `r median(pos$ns)`; `r pct(mean(pos$ns == 4))` rješenja sa samo 4 satelita, bez provjere konzistentnosti), staklo prigušuje signale, a signali odbijeni od zidova i okolnih zgrada unose velike pogreške pseudoudaljenosti. Rješenje postoji za samo `r pct(nrow(pos) / epohe)` epoha, što je dodatni nedostatak za usluge koje traže neprekidnu dostupnost položaja. Pogreške su određene u odnosu na medijan rješenja, a ne na geodetski određenu točku, pa je stvarna pogreška vjerojatno i veća.
 
-- Visinska komponenta ima najveće rasipanje (SD = `r f(st["dU", "sd"], 1)` m prema `r f(st["dN", "sd"], 1)` m i `r f(st["dE", "sd"], 1)` m za sjevernu i istočnu). To je očekivano: sateliti su samo iznad obzora, pa je geometrija u vertikalnom smjeru slabija (VDOP > HDOP), a pogreška troposferskog i ionosferskog modela najviše se odražava na visinu.
-- Izdvojenice razdiobe (`r paste(sprintf("%s: %d", st$komponenta, st$izdvojenice), collapse = ", ")`) i skokovi u vremenskom nizu (Slika 4) javljaju se pri promjeni skupa satelita i višestaznom prostiranju signala odbijenog od okolnih zgrada.
-- Pogreške uzastopnih epoha nisu neovisne: sporo se mijenjaju s geometrijom satelita i stanjem ionosfere (Slika 4). Procijenjene vjerojatnosti zato vrijede za ovo mjesto i razdoblje opažanja, a ne općenito.
-`r if (referenca == "median") "- Referentni položaj je medijan rješenja, a ne geodetski određena točka. Pogreške zato opisuju rasipanje rješenja (preciznost), a ne sustavni pomak; stvarna pogreška položaja može biti veća za taj nepoznati pomak, pa su ocjene primjenjivosti optimistične." else "- Referentni položaj je geodetski određena točka, pa pogreške uključuju i sustavni pomak rješenja (sredine komponenata u Tablici 4)."`
-- Pametni telefon ima malu linearno polariziranu antenu i prijamnik niske cijene, a obrađeni su samo sateliti GPS na L1 s modelom ionosfere iz navigacijske poruke. Uključivanjem sustava Galileo, dvofrekvencijskih opažanja (L1/L5, E1/E5a) i korekcija (SBAS/EGNOS) točnost bi bila veća.
+# 5. Zaključak
 
-## 5. Zaključak
+GNSS PNT pametnog telefona (SPP, GPS L1) u zatvorenom prostoru uz prozor ostvario je pogrešku položaja od `r f(statistika_H[["P95"]], 0)` m horizontalno i `r f(st["dU", "P95_aps"], 0)` m vertikalno (95 %), što je `r f(statistika_H[["P95"]] / max(H), 0)` puta više od najblaže horizontalne granice izabranih usluga (`r max(H)` m). `r if (all(usporedba$ocjena == "ne zadovoljava")) "U takvim uvjetima nije prihvatljiva metoda određivanja položaja ni za jednu od izabranih usluga." else ""` Ocjena primjenjivosti mora se temeljiti na cijeloj razdiobi pogreške (kvartili, pragovi, rep funkcije gustoće), a ne samo na srednjoj vrijednosti.
 
-```{r zakljucak, results = "asis"}
-cat(sprintf(paste(
-  "Prikupljena su stacionarna opažanja GNSS pseudoudaljenosti pametnim telefonom tijekom %s h,",
-  "položaj je određen alatom RTKPOST (SPP, GPS L1, brdc), a R skriptom provedena je opisna statistička analiza komponenata pogreške.",
-  "Pogreška položaja za 95 %% vremena iznosi %s m horizontalno i %s m vertikalno.",
-  "Usporedbom sa zahtjevima izvješća EUSPA: %s.",
-  "Procjena primjenjivosti GNSS PNT usluge mora se temeljiti na cijeloj statističkoj razdiobi pogreške (kvartili, pragovi, rep funkcije gustoće), a ne samo na srednjoj vrijednosti,",
-  "jer upravo rijetka velika odstupanja određuju smije li se usluga osloniti isključivo na GNSS."),
-  f(trajanje, 1), f(statistika_H[["P95"]], 1), f(st["dU", "P95_aps"], 1),
-  paste(sprintf("%s %s", usporedba$usluga,
-                c("zadovoljava" = "– GNSS PNT zadovoljava zahtjeve",
-                  "uvjetno" = "– GNSS PNT je uvjetno prihvatljiv (uz praćenje i alternativni PNT)",
-                  "ne zadovoljava" = "– GNSS PNT ne zadovoljava zahtjeve")[usporedba$ocjena]),
-        collapse = "; ")))
-```
+# Prilozi
 
-## Prilozi
+Predane datoteke (direktorij DZ3):
 
-Uz izvještaj se predaju sljedeće datoteke (direktorij DZ3):
-
-- `r params$rinex`, `r params$nav` – RINEX opažanja i navigacijska poruka GPS;
-- DZ3_rtkpost.conf – postavke alata RTKPOST;
-- DZ3.R, DZ3_izvjestaj.Rmd – R skripta analize i izvorni kod izvještaja;
-- DZ3_pogreske.csv – komponente pogreške po epohama (bez koordinata položaja);
-- DZ3_statistika.csv, DZ3_usluge.csv – opisna statistika i usporedba s uslugama;
-- DZ3_kutijasti.png, DZ3_gustoca.png, DZ3_horizontalno.png, DZ3_vremenski_niz.png – dijagrami.
-
-### Korištena R skripta (DZ3.R)
-
-```{r skripta, results = "asis"}
-cat("<pre class=\"skripta\"><code>",
-    paste(htmltools::htmlEscape(readLines("DZ3.R", encoding = "UTF-8")), collapse = "\n"),
-    "</code></pre>", sep = "")
-```
+- `DZ3.R` – R skripta;
+- `r paste0("\x60", params$rinex, "\x60")`, `r paste0("\x60", params$nav, "\x60")` – RINEX opažanja i navigacijska poruka;
+- `DZ3_rtkpost.conf` – postavke alata RTKPOST;
+- `DZ3_kutijasti.png`, `DZ3_gustoca.png` – kutijasti dijagrami i funkcije gustoće vjerojatnosti;
+- `DZ3_pogreske.csv`, `DZ3_statistika.csv`, `DZ3_usluge.csv` – pogreške po epohama (bez koordinata), opisna statistika i usporedba s uslugama.
