@@ -1,0 +1,95 @@
+---
+output:
+  word_document:
+    reference_docx: ../DZ1/DZ1_izvjestaj.docx
+---
+
+```{r postavke, include = FALSE}
+# Izvještaj: Knit -> DZ4_izvjestaj.docx, zatim DZ4_pdf.ps1 -> oblikovanje kao DZ1 i PDF
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+invisible(capture.output(source("DZ4.R", encoding = "UTF-8")))
+f <- function(x, d = 1) formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " ")
+povrsina_sluzbena <- 284.56   # km², službeni podatak o površini otoka Paga
+```
+
+::: {custom-style="DZ Ustanova"}
+TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI
+:::
+
+::: {custom-style="DZ Kolegij"}
+Usluge zasnovane na lokaciji
+:::
+
+::: {custom-style="DZ Naslov"}
+Domaća zadaća 4
+:::
+
+::: {custom-style="DZ Podnaslov"}
+Interaktivna karta otoka Paga s naseljima (R, tmap, OpenTopoMap)
+:::
+
+::: {custom-style="DZ Podaci"}
+**Student:** Tin Brletić
+:::
+
+::: {custom-style="DZ Podaci"}
+Nastavnik: prof. dr. sc. Renato Filjar
+:::
+
+::: {custom-style="DZ Datum"}
+Rijeka, studeni 2026.
+:::
+
+::: {custom-style="DZ Crta"}
+\
+:::
+
+# 1. Predstavljanje problema
+
+Zadatak je razviti R skriptu za interaktivni prikaz otoka po izboru i barem pet naselja na tom otoku, uz knjižnicu **tmap** i kartografsku podlogu **OpenTopoMap**. Interaktivna karta, koju korisnik može približavati i pomicati te klikom na objekt dobiti podatke o njemu, osnovni je način prikaza prostornih podataka u uslugama zasnovanima na lokaciji.
+
+Odabran je otok **Pag**, a prikazano je pet naselja: sjedišta svih četiriju jedinica lokalne samouprave na otoku (**Novalja**, **Kolan**, **Pag** i **Povljana**) i **Lun** na sjeverozapadnom vrhu otoka.
+
+# 2. Metoda
+
+Korišteni su **R `r getRversion()`** i knjižnice **tmap** `r packageVersion("tmap")` (karta), **sf** (prostorni vektorski podaci), **httr** (upiti web usluzi) i **webshot2** (snimka zaslona). Obris otoka i položaji naselja dobiveni su geokodiranjem uslugom **OSM Nominatim** (najviše jedan upit u sekundi, odgovori se spremaju lokalno), a podloga **OpenTopoMap** je topografska karta izrađena iz podataka OpenStreetMap i SRTM. Postupak u R skripti `DZ4.R`:
+
+1. Geokodiranje otoka (`q = "otok Pag"`, `polygon_geojson = 1`): poligon OSM relacije *place=island*, pojednostavljen na oko 20 m, i izračun njegove površine u projekciji HTRS96/TM (EPSG:3765).
+2. Geokodiranje naselja (`featureType = "settlement"`, pretraga ograničena na pravokutnik oko otoka) i provjera leži li točka unutar poligona otoka (`st_within()`).
+3. Izrada karte u interaktivnom načinu (`tmap_mode("view")`): podloga `tm_basemap("OpenTopoMap")`, obris otoka `tm_polygons()`, naselja `tm_symbols()` (boja prema vrsti, skočni prozor s podacima), nazivi `tm_text()`, pregledna karta `tm_minimap()` i naslov `tm_title()`.
+4. Pretvorba u knjižnicu leaflet (`tmap_leaflet()`) radi metričkog mjerila, spremanje karte u samostalnu HTML datoteku i snimka zaslona u PNG; koordinate naselja spremaju se u CSV.
+
+# 3. Rezultati
+
+![Slika 1. Interaktivna karta otoka Paga s odabranim naseljima (snimka zaslona DZ4_karta_Pag.html)](DZ4_karta_Pag.png){width=15cm}
+
+```{r tablica_naselja}
+knitr::kable(data.frame(
+  `Br.` = naselja$br, Naselje = naselja$naziv, `Jedinica lokalne samouprave` = naselja$jls,
+  `Županija` = naselja$zupanija,
+  `Geografska širina φ [°]` = paste(f(naselja$lat, 5), "N"),
+  `Geografska dužina λ [°]` = paste(f(naselja$lon, 5), "E"),
+  check.names = FALSE),
+  caption = "Tablica 1. Naselja prikazana na karti (OSM Nominatim, WGS84)")
+```
+
+Klikom na simbol naselja otvara se skočni prozor s jedinicom lokalne samouprave, županijom i koordinatama, a klikom na otok njegova površina. Kartu je moguće približiti do razine ulica, a gumbom slojeva uključuju se i isključuju slojevi *Otok Pag* i *Naselja*. Poligon otoka ima površinu `r f(otok$povrsina_km2)` km², što se od službenog podatka (`r f(povrsina_sluzbena, 2)` km²) razlikuje za `r f(100 * abs(otok$povrsina_km2 - povrsina_sluzbena) / povrsina_sluzbena)` %.
+
+# 4. Interpretacija rezultata
+
+Sva su naselja geokodirana unutar poligona otoka i podudaraju se s nazivima mjesta na podlozi OpenTopoMap, što potvrđuje ispravnost koordinata. Naselja pokrivaju cijelu duljinu otoka, od Luna na sjeverozapadnom vrhu do Povljane na jugu (zračna udaljenost `r f(udaljenost_km)` km), a otok je podijeljen između dviju županija: Lun i Novalja pripadaju Ličko-senjskoj, a Kolan, Pag i Povljana Zadarskoj županiji. Podloga prikazuje uzak i jako razveden otok usporedan s Velebitom. Naselja su na jugozapadnoj strani otoka i uz zaljeve, zaštićena od bure, a grad Pag leži na jugoistočnom kraju Paškog zaljeva, uz solanu. Sjeveroistočne padine okrenute Velebitu gotovo su gole, a najveći zeleni dio otoka je poluotok Lun, poznat po maslinicima.
+
+Točnost prikaza ograničena je izvorima podataka. Nominatim za svako naselje daje jednu referentnu točku (središte naselja u OSM-u), a obris otoka pojednostavljen je na oko 20 m, što je dovoljno za preglednu kartu, ali ne i za mjerenja na razini pojedinih građevina. Karta se prikazuje u projekciji Web Mercator, koja na geografskoj širini otoka (oko 44,5°) povećava duljine oko 1,4 puta, pa je površina izračunata u projekciji HTRS96/TM. Podloga se učitava s poslužitelja OpenTopoMap, pa je za prikaz potrebna internetska veza.
+
+# 5. Zaključak
+
+Izrađena je R skripta koja knjižnicom tmap u interaktivnom načinu prikazuje otok Pag i pet njegovih naselja, među njima Lun, na podlozi OpenTopoMap te kartu sprema u HTML datoteku koja se otvara u web pregledniku. Spoj geokodiranja (Nominatim), obrade prostornih podataka (sf) i interaktivne karte (tmap, leaflet) temelj je usluga zasnovanih na lokaciji, a pri izradi takve karte treba voditi računa o točnosti izvora podataka, projekciji karte i pravilima korištenja web usluga.
+
+# Prilozi
+
+Predane datoteke (direktorij DZ4):
+
+- `DZ4.R` – R skripta;
+- `DZ4_karta_Pag.html` – interaktivna karta (otvara se u web pregledniku, potreban je pristup internetu);
+- `DZ4_karta_Pag.png` – snimka zaslona interaktivne karte;
+- `DZ4_naselja.csv` – naselja i koordinate.
