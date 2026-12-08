@@ -1,0 +1,111 @@
+---
+output:
+  word_document:
+    reference_docx: ../DZ1/DZ1_izvjestaj.docx
+---
+
+```{r postavke, include = FALSE}
+# Izvještaj: Knit -> DZ5_izvjestaj.docx, zatim DZ5_pdf.ps1 -> oblikovanje kao DZ1 i PDF
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+invisible(capture.output(source("DZ5.R", encoding = "UTF-8")))
+f <- function(x, d = 1) gsub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " "))
+r <- rezultati
+p_raspon <- function(i) paste0(f(r$p_min[i], 3), "–", f(r$p_max[i], 3))
+```
+
+::: {custom-style="DZ Ustanova"}
+TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI
+:::
+
+::: {custom-style="DZ Kolegij"}
+Usluge zasnovane na lokaciji
+:::
+
+::: {custom-style="DZ Naslov"}
+Domaća zadaća 5
+:::
+
+::: {custom-style="DZ Podnaslov"}
+Moranov I za BDP hrvatskih županija u 2015. godini (R, spdep)
+:::
+
+::: {custom-style="DZ Podaci"}
+**Student:** Tin Brletić
+:::
+
+::: {custom-style="DZ Podaci"}
+Nastavnik: prof. dr. sc. Renato Filjar
+:::
+
+::: {custom-style="DZ Datum"}
+Rijeka, prosinac 2026.
+:::
+
+::: {custom-style="DZ Crta"}
+\
+:::
+
+# 1. Predstavljanje problema
+
+Prostorna autokorelacija pokazuje jesu li vrijednosti neke veličine na bliskim lokacijama sličnije (pozitivna) ili različitije (negativna) nego pri slučajnom prostornom rasporedu. Najčešća globalna mjera je Moranov I koeficijent, u kojem težine $w_{ij}$ opisuju blizinu prostornih jedinica $i$ i $j$:
+
+$$I=\frac{n}{\sum_{i}(y_i-\bar{y})^2}\cdot\frac{\sum_{i}\sum_{j}w_{ij}(y_i-\bar{y})(y_j-\bar{y})}{\sum_{i}\sum_{j}w_{ij}}$$
+
+Zadatak je za sve županije u Hrvatskoj (`r n` jedinica: 20 županija i Grad Zagreb) izraditi CSV tablicu s geografskom širinom i dužinom središta županije (OSM Nominatim) i BDP-om u 2015. godini (HGK), u R-u izračunati Moranov I izravno, funkcijom `moran()`, i Monte Carlo simulacijom, funkcijom `moran.mc()`, te protumačiti rezultate i razlike. Nulta hipoteza H0: BDP je po županijama raspoređen slučajno, bez prostorne autokorelacije.
+
+# 2. Metoda
+
+Korišteni su **R `r getRversion()`** i knjižnice **spdep** `r packageVersion("spdep")` (Moranov I), **raster** (udaljenosti, kao na vježbama), **httr** i **jsonlite** (Nominatim), **pdftools** (tablica iz PDF-a) te **sf** i **geodata** (karta). Postupak u R skripti `DZ5.R`:
+
+1. BDP 2015.: Tablica 1 publikacije HGK *BDP po županijama* (izvor DZS; tis. kn, tekuće cijene). Zbroj županija od BDP-a RH (`r f(bdp_RH / 1e6, 3)` mlrd. kn) odstupa samo `r f(abs(razlika_RH), 0)` tis. kn (zaokruživanje).
+2. Središte županije: točka (φ, λ) koju Nominatim vraća za granicu županije (*boundary=administrative*), a za Grad Zagreb središte grada. Sjedišta županija nisu korištena jer je sjedište Zagrebačke županije u Gradu Zagrebu. Podaci se spremaju u `DZ5_zupanije.csv`, iz koje skripta računa Moranov I.
+3. Težine: inverzna udaljenost $w_{ij}=1/d_{ij}$, gdje je $d_{ij}$ udaljenost središta na elipsoidu WGS84 u km (`pointDistance(lonlat = TRUE)`), a $w_{ii}=0$; pretvorba `mat2listw(style = "B")` bez normiranja.
+4. Izravno: `moran(y, ww, n, S0 = Szero(ww))`, provjera izračunom po formuli i analitički test `moran.test()` uz pretpostavku normalnosti i randomizacije.
+5. Monte Carlo: `moran.mc()` s 99, 999 i 9 999 permutacija (`set.seed(2026)`, alternativa *greater*), a svaka je simulacija ponovljena 100 puta radi ocjene ponovljivosti p-vrijednosti.
+
+# 3. Rezultati
+
+```{r tablica_zupanije}
+knitr::kable(data.frame(
+  `Br.` = as.integer(sub("HR-", "", podaci$oznaka)), `Županija` = podaci$zupanija,
+  `Geografska širina φ [°]` = f(podaci$lat, 5), `Geografska dužina λ [°]` = f(podaci$lon, 5),
+  `BDP 2015. [mil. kn]` = f(podaci$bdp_2015_tis_kn / 1e3, 1),
+  check.names = FALSE),
+  align = "rlrrr",
+  caption = "Tablica 1. CSV tablica prostornih podataka DZ5_zupanije.csv (Nominatim, WGS84; HGK)")
+```
+
+![Slika 1. a) Središta županija (brojevi kao u tablici 1) i BDP u 2015.; b) raspodjela Moranova I u 9 999 permutacija funkcije moran.mc()](DZ5_moran.png){width=16cm}
+
+```{r tablica_moran}
+knitr::kable(data.frame(
+  Metoda = c("moran()", "moran.test(), normalnost", "moran.test(), randomizacija",
+             "moran.mc(), nsim = 99", "moran.mc(), nsim = 999", "moran.mc(), nsim = 9 999"),
+  `Moranov I` = f(r$I, 4),
+  z = ifelse(is.na(r$z), "–", f(r$z, 3)),
+  `p-vrijednost` = ifelse(is.na(r$p), "–", f(r$p, 4)),
+  `Raspon p u 100 ponavljanja` = ifelse(is.na(r$p_min), "–", sapply(seq_len(nrow(r)), p_raspon)),
+  check.names = FALSE),
+  align = "lrrrr",
+  caption = sprintf("Tablica 2. Moranov I za BDP 2015. uz težine 1/d (n = %d, E[I] = −1/(n − 1) = %s, kurtoza BDP-a K = %s)",
+                    n, f(EI, 3), f(mi$K, 1)))
+```
+
+# 4. Interpretacija rezultata
+
+Opaženi I = `r f(mi$I, 3)` malo je manji od očekivanja uz H0 (E[I] = `r f(EI, 3)`), |z| < 0,5, a sve p-vrijednosti (`r f(min(r$p, na.rm = TRUE), 2)`–`r f(max(r$p, na.rm = TRUE), 2)`) mnogo su veće od 0,05, pa se H0 ne odbacuje: ukupni BDP županija u 2015. nije prostorno autokoreliran. Ukupni BDP ovisi ponajprije o broju stanovnika i ulozi regionalnog središta, a najveća gospodarstva (Grad Zagreb, Primorsko-goranska, Splitsko-dalmatinska, Istarska i Osječko-baranjska županija) raspoređena su po cijeloj zemlji i okružena manjim županijama. Presudan je Grad Zagreb s trećinom BDP-a RH (`r f(max(y), 1)` mlrd. kn uz prosjek `r f(mean(y), 1)` mlrd. kn): od pet njemu najbližih županija četiri imaju ispodprosječan BDP, a iznad prosjeka je samo Zagrebačka. Zato parovi s Gradom Zagrebom brojniku pridonose `r f(doprinos_zg, 1)`, a svi ostali parovi zajedno +`r f(doprinos_ostali, 1)`, pa je I negativan. Mali broj jedinica (n = `r n`) dodatno smanjuje snagu testa.
+
+Vrijednost I jednaka je u svim metodama jer `moran.mc()` računa istu statistiku kao `moran()`; razlikuje se samo ocjena značajnosti. Funkcija `moran()` ne daje p-vrijednost, a `moran.mc()` raspodjelu I uz H0 dobiva slučajnim permutacijama vrijednosti po županijama (slika 1b), uz p = (broj permutacija s I ≥ I~opaž~ + 1) / (nsim + 1). Zato je p-vrijednost slučajna i ovisi o sjemenu generatora i broju permutacija, a najmanja moguća vrijednost je 1/(nsim + 1): u 100 ponavljanja raspon je `r p_raspon(4)` s 99, a samo `r p_raspon(6)` s 9 999 permutacija. Analitički test uz pretpostavku normalnosti (p = `r f(r$p[2], 3)`) odstupa od simulacije jer BDP nije normalno raspodijeljen (K = `r f(mi$K, 1)`, a za normalnu raspodjelu K = 3), dok se inačica s randomizacijom, koja uzima K u obzir (p = `r f(r$p[3], 3)`), podudara sa simulacijom.
+
+# 5. Zaključak
+
+Moranov I izračunat izravno (`moran()`) i Monte Carlo simulacijom (`moran.mc()`) jednak je, I = `r f(mi$I, 3)`, a Monte Carlo test daje p ≈ `r f(r$p[6], 2)`, pa se H0 ne odbacuje: ukupni BDP hrvatskih županija u 2015. nije prostorno autokoreliran, ponajprije zbog dominacije Grada Zagreba nad okolnim županijama. Za ocjenu značajnosti bolji je Monte Carlo test s najmanje 999 permutacija jer ne pretpostavlja normalnu raspodjelu podataka, a za usporedbu razvijenosti regija bolji je BDP po stanovniku.
+
+# Prilozi
+
+Predane datoteke (direktorij DZ5):
+
+- `DZ5.R` – R skripta;
+- `DZ5_zupanije.csv` – CSV tablica prostornih podataka (tablica 1);
+- `DZ5_moran.csv` – rezultati proračuna Moranova I (tablica 2);
+- `DZ5_moran.png` – slika 1.
