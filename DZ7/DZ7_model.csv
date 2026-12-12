@@ -1,0 +1,4 @@
+"model","trend","variogram","ME","RMSE","MSDR"
+"obični kriging","T ~ 1","Sph, nugget 0.68, prag 5.20, doseg 1235 km",0.0062,1.1605,0.9831
+"samo trend (regresija)","T ~ X + Y","samo nugget",0.0903,0.8929,1.1751
+"univerzalni kriging","T ~ X + Y","Sph, nugget 0, prag 0.8, doseg 200 km",0.0159,0.5904,1.0155

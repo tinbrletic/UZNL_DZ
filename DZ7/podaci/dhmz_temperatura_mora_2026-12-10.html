@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="hr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+
+    <title>DHMZ - Državni hidrometeorološki zavod</title>
+
+
+    <script src="assets/js/modernizr-custom.js"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A==" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA==" crossorigin=""></script>
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.min.css">
+    <link rel="stylesheet" href="assets/js/custom-scroll/jquery.mCustomScrollbar.min.css">
+    <link rel="stylesheet" href="assets/js/tooltipster/css/tooltipster.bundle.min.css">
+    <link rel="stylesheet" href="assets/css/fdf.css">
+   <!-- <link rel="stylesheet" href="assets/css/custom_old.css">-->
+    <link rel="stylesheet" href="assets/css/custom.css">
+   <!-- <link rel="stylesheet" href="fdaw/css/fdaw.dist.css">-->
+    <link rel="stylesheet" href="fdaw/css/fdaw.css">
+	<link rel="stylesheet" href="cookie-consent/cookieconsent.dist.css">
+
+<!--- twittwer new -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <script src="assets/jsi1/plotly.min.js"></script>
+    <script src="assets/jsi/jquery.min.js"></script>
+    <script src="assets/jsi/html2canvas.min.js"></script>
+
+
+    <script language="javascript" >
+
+function openit1() {
+newWindow = window.open('upozorenja_info.php','Ikone upozorenja', 'width=450,height=450');
+}
+
+// When the user scrolls down 20px from the top of the document, show the button
+window.onscroll = function() {scrollFunction()};
+
+function scrollFunction() {
+    if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+        document.getElementById("myBtn").style.display = "block";
+    } else {
+        document.getElementById("myBtn").style.display = "none";
+    }
+}
+
+// When the user clicks on the button, scroll to the top of the document
+function topFunction() {
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+}
+</script>
+
+
+
+
+<script type="text/javascript" language="javascript">
+<!--
+function OpenPopup (c) {
+window.open(c,
+'window',
+'scrollbars=yes,menubar=yes,status=yes');
+}
+</script>
+
+
+
+
+<style>
+.fd-c-map__regija path,
+.fd-c-map__regija circle {
+    fill-opacity: 0.75;
+}
+
+.fd-c-map__regija:hover path,
+.fd-c-map__regija:hover circle {
+    fill-opacity: 0.95;
+}
+</style>
+
+
+<!--  za sortiranje tablica  -->
+<script src="assets/js/sorttable.js"></script>
+<script>sorttable.sort_alpha = function(a,b) { return a[0].localeCompare(b[0]); }</script>
+
+
+</head>
+
+<!--<body>-->
+<body>
+<div class="fd-u-display--none fd-u-md-display--block"><button onclick="topFunction()" id="myBtn" title="Go to top">Na vrh</button></div>
+
+
+    <header id="header">
+        <div class="fd-l-container">
+            <div class="fd-l-row">
+                <div class="fd-l-col--6 fd-l-sm-col--6 fd-l-md-col--6 fd-l-lg-col--6 fd-l-xl-col--6">
+                    <a href="index.php" class="brand fd-u-padding-right--3 fd-u-md-padding-right--0" title="DHMZ - Državni hidrometeorološki zavod">
+                        <div class="brand__flex">
+                            <div class="brand__symbol">
+                               <img src="assets/images/logo.png" alt="DHMZ - Državni hidrometeorološki zavod" srcset="assets/images/logo.svg" width="55" height="45">
+                            </div><!-- /.brand__symbol -->
+                            <div class="brand__wording">
+                                <h1>
+                                    <span class="brand__wording fd-u-display--none fd-u-md-display--inline-block">Državni hidrometeorološki zavod</span>
+                                    <span class="brand__wording--short fd-u-md-display--none">DHMZ</span>
+                                </h1>
+                            </div><!-- /.brand__wording -->
+                            <div class="brand__addon fd-u-display--none fd-u-md-display--inline-block">
+                                 <img src="assets/images/grb.png" alt="Hrvatski grb" width="35">
+                           </div><!-- /.brand__addon -->
+                        </div><!--/.brand__flex-->
+                    </a><!-- /.brand -->
+                </div><!-- /.fd-l-col-8 -->
+
+
+
+		<div class="fd-l-col--6 fd-u-md-display--none">
+		  <div class="fd-l-row">
+
+		  	<a href="https://twitter.com/DHMZ_HR" class="fd-u-md-display--inline-block fd-u-md-display--none fd-c-button--twitter brand brand__wording--short fd-u-margin-right--2"><i class="fa-brands fa-x-twitter"></i></a>
+		  
+			<a href="/index_en.php" class="fd-u-md-display--inline-block fd-u-md-display--none brand  brand__wording--short" title="EN">EN</a>
+		  
+			<a id="mobile-nav-toggle" data-toggle="collapse" data-effect="slide" href="#mobile-nav" aria-expanded="false" aria-controls="mobile-nav" class="fd-u-md-display--inline-block fd-u-md-display--none mobile-menu-bars brand"><i class="mic fd-c-icon--bars"></i></a>
+
+		  </div>		
+		</div>
+
+
+		<div class="fd-l-col--12 fd-l-sm-col--12 fd-l-md-col--12 fd-l-lg-col--6 fd-l-xl-col--6 fd-u-display--none fd-u-md-display--inline-block">
+                    <ul id="services-nav" class="fd-c-list--inline fd-c-list--inline-delimited fd-u-lg-text-align--right fd-u-margin-top--1 fd-u-lg-margin-top--5 services-nav">
+                        <li><a href="/o_nama.php">O nama</a></li>
+                        <li><a href="/index.php#objave">Objave</a></li>
+			<li><a href="/proizvodi.php?section=istrazivanja_inovacije&amp;param=proizvodi_aplikacije">Aplikacije</a></li>
+                        <li><a href="/o_nama.php?section=naslovnica&amp;param=adresar_kontakti">Kontakti</a></li>
+                        <li><a href="/o_nama.php?section=naslovnica&amp;param=pio">PiO</a></li>
+                        <li><a href="/index_en.php">EN</a></li>
+			<li><a href="https://x.com/DHMZ_HR" class="fd-c-button--twitter"><i class="fa-brands fa-x-twitter"></i></a></li>
+			<li><a href="https://www.youtube.com/channel/UCqOO-SG0P9J_eWZrI5HW-qA"><i class="mic fd-c-icon--youtube-play fd-c-icon--lg"></i></a></li>
+                        <li><a href="https://meteo.hr/rss.xml" class="fd-c-button--rss"><i class="mic fd-c-icon--rss-square fd-c-icon--lg"></i></a></li>
+                    </ul>
+                </div><!-- /.fd-l-col-4 -->
+            </div><!-- /.fd-l-row -->
+        </div><!-- /.fd-l-container -->
+
+        <section id="main-nav__out" class="main-nav__out fd-u-display--none fd-u-md-display--block">
+            <div class="main-nav__in">
+                <nav id="main-nav" class="main-nav">
+                    <div class="fd-l-container">
+                        <ul id="main-nav__list" class="fd-c-nav fd-c-nav--tabs fd-c-nav--justified main-nav__list">
+                            <li class="fd-c-nav__item logo-inline">
+                                <a href="/index.php" class="fd-c-nav__link"><img src="assets/images/logo.png" alt="DHMZ - Državni hidrometeorološki zavod" srcset="assets/images/logo.svg" width="50" height="44"> <span>DHMZ</span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="/index.php" class="fd-c-nav__link ">Naslovnica</a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown active" data-toggle="podaci-menu">Podaci <span class="carret"></span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown " data-toggle="prognoza-menu">Prognoze <span class="carret"></span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown " data-toggle="klima-menu">Klima <span class="carret"></span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown " data-toggle="infrastruktura-menu">Infrastruktura<span class="carret"></span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown " data-toggle="istrazivanje-menu">Istraživanje i suradnja <span class="carret"></span></a>
+                            </li>
+                            <li class="fd-c-nav__item">
+                                <a href="#" class="fd-c-nav__link toggle-dropdown " data-toggle="proizvodi-menu">Proizvodi i usluge <span class="carret"></span></a>
+                            </li>
+                        </ul>
+                    </div><!-- /.fd-l-container -->
+                </nav>
+
+                <div id="mega-menu" class="mega-menu">
+
+                    <div class="fd-l-container collapse" id="podaci-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col-3">
+                                <h4 class="mega-menu__title">Podaci o vremenu</h4>
+                                <ul>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=hrvatska1_n">Vrijeme u Hrvatskoj</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=amp">Automatske postaje</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=europa_n">Vrijeme u Europi</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=dnevext">Dnevne ekstremne temperature</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=mop">Meteorološko-oceanografske plutače</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=more_n">Temperatura mora</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=oborina">Oborina</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=snijeg_n">Visina snijega</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=uvi">UV indeks</a></li>
+                                    <li><a href="/podaci.php?section=podaci_vrijeme&amp;param=webkam">Web kamere</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Daljinska i visinska mjerenja</h4>
+                                <ul>
+                                    <li><a href="/podaci.php?section=podaci_mjerenja&amp;param=radari">Radarske slike</a></li>
+                                    <li><a href="/podaci.php?section=podaci_mjerenja&amp;param=satelit">Satelitske slike</a></li>
+                                    <li><a href="/podaci.php?section=podaci_mjerenja&amp;param=sondaze">Radiosondaže</a></li>
+                                    <li><a href="/podaci.php?section=podaci_mjerenja&amp;param=mg">Pojava munja</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col-3">
+                                <h4 class="mega-menu__title">Agrometeorološki podaci</h4>
+                                <ul>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=agro_stanje">Agrometeorološko stanje</a></li>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=agro_tz">Temperatura tla i zraka</a></li>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=agro_pod7">Podaci u proteklih 7 dana</a></li>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=agro_karte">Agrometeorološke karte</a></li>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=mjesecni_agro_bilten">Mjesečni agrometeorološki bilten</a></li>
+                                    <li><a href="/podaci.php?section=podaci_agro&amp;param=pozarind">Indeks opasnosti od šumskog požara</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Podaci kvalitete zraka</h4>
+                                <ul>
+                                    <li><a href="/kvaliteta_zraka.php?section=podaci_kz">Protekla 24 sata</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                             <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Hidrološki podaci</h4>
+                                <ul>
+                                    <li><a href="/podaci.php?section=podaci_hidro&amp;param=hidro_bilten">Dnevni bilten</a></li>
+                                    <li><a href="/podaci.php?section=podaci_hidro&amp;param=vodostaj">Podaci vodostaja</a></li>
+                                    <li><a href="/podaci.php?section=podaci_hidro&amp;param=temp_vode">Temperature rijeka</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                        </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="podaci-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+ 
+                  </div><!-- /.fd-l-container -->
+
+
+                    <div class="fd-l-container collapse" id="prognoza-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Opće prognoze</h4>
+                                <ul>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=hrdanas">Hrvatska danas</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=zgdanas">Zagreb danas</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=hrsutra">Hrvatska sutra</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=zgsutra">Zagreb sutra</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=regije_danas">Prognoza po regijama</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=izgledi">Izgledi vremena</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=wmo">WMO prognoze</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_metp&amp;param=meteoroloski_simboli">Meteorološki simboli</a></li>
+                                   
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Posebne prognoze</h4>
+                                <ul>
+                                    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=jadran">Prognoza za Jadran za nautičare</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=pomorci">Prognoza za pomorce (NAVTEX)</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=agro_p">Agrometeorološka prognoza</a></li>
+				    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=hidro_p">Hidrološka prognoza</a></li>   
+                                    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=bio">Biometeorološka prognoza</a></li>
+					                                    <li><a href="/prognoze.php?section=prognoze_specp&amp;param=hladnival">Upozorenje na hladne valove</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Prognoze modela</h4>
+                                <ul>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=7d">Meteogrami</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=ala_k">3 dana karte</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=7d_k">7 dana karte</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=web_fronte_sutra12">Sinoptička karta</a></li> 
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=prog_nauticari">Nautičari</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=agrometeogrami">Agrometeogrami</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=prog_kz">Kvaliteta zraka</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=osjet_ugode">Osjet ugode</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=uvi_maps">UV indeks</a></li>
+                                    <li><a href="/prognoze.php?section=prognoze_model&amp;param=meteoroloski_simboli">Meteorološki simboli</a></li>
+
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                        </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="prognoza-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+
+                    </div><!-- /.fd-l-container -->
+
+                    <div class="fd-l-container collapse" id="klima-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Klima Hrvatske</h4>
+                                <ul>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1">Opće značajke klime Hrvatske</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_2">Klimatske normale</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_4">Klimatski ekstremi</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_5">Karte 1931. - 1960.</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_6">Karte 1961. - 1990.</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_7">Karte 1971. - 2000.</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_8">Atlas vjetra</a></li>
+                                    <li><a href="/klima.php?section=klima_hrvatska&amp;param=k1_9">Digitalne klimatske karte</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Praćenje klime</h4>
+                                <ul>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=srednja_temperatura">Srednjaci temperature</a></li>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=klel">Oborina i trajanje sijanja Sunca</a></li>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=ocjena">Ocjena mjeseca, sezone i godine</a></li>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=spi">Kišne i sušne prilike</a></li>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=k2_4">Analize sezona po tipovima vremena</a></li>
+                                    <li><a href="/klima.php?section=klima_pracenje&amp;param=klimatske_normale">Promjena razdoblja za praćenje klime</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Klimatološki podaci</h4>
+                                <ul>
+                                    <li><a href="/klima.php?section=klima_podaci&amp;param=k1">Srednje mjesečne vrijednosti</a></li>
+                                    <li><a href="/klima.php?section=klima_podaci&amp;param=k2_1">Ukupna količina oborine</a></li>
+                                    <li><a href="/klima.php?section=klima_podaci&amp;param=met_ext">Meteorološki ekstremi</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                           <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Buduće klimatske promjene</h4>
+                                <ul>
+                                    <li><a href="/klima.php?section=klima_modeli&amp;param=klima_promjene">Klima i klimatske promjene</a></li>
+                                    <li><a href="/klima.php?section=klima_modeli&amp;param=klima_simulacije">Simulacije klimatskih modela</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                        </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="klima-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+
+                    </div><!-- /.fd-l-container -->
+
+                    <div class="fd-l-container collapse" id="infrastruktura-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col-3">
+                                <h4 class="mega-menu__title">Mreže postaja</h4>
+                                <ul>
+                                    <li><a href="/infrastruktura.php?section=mreze_postaja&amp;param=pmm">Prizemna meteorološka motrenja</a></li>
+                                    <li><a href="/infrastruktura.php?section=mreze_postaja&amp;param=vmm">Visinska meteorološka mjerenja</a></li>
+                                    <li><a href="/infrastruktura.php?section=mreze_postaja&amp;param=dmm">Daljinska meteorološka mjerenja</a></li>
+                                    <li><a href="/infrastruktura.php?section=mreze_postaja&amp;param=hm">Hidrološke mreže</a></li>
+                                    <li><a href="/infrastruktura.php?section=mreze_postaja&amp;param=mkz">Mreža kvalitete zraka</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Prognostički modeli</h4>
+                                <ul>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=aladin">ALADIN</a></li>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=dwd_icon">DWD ICON-EU</a></li>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=ecmwf_ifs">ECMWF IFS</a></li>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=regcm">RegCM</a></li>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=sava_sm">Sava SM2</a></li>
+                                    <li><a href="/infrastruktura.php?section=prognosticki_modeli&amp;param=wrf">WRF</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Sustavi upozorenja</h4>
+                                <ul>
+                                    <li><a href="/infrastruktura.php?section=sustavi_upozorenja&amp;param=anemoalarm">ANEMO-ALARM</a></li>
+                                    <li><a href="/infrastruktura.php?section=sustavi_upozorenja&amp;param=meteoalarm">METEOALARM</a></li>
+                                    <li><a href="/infrastruktura.php?section=sustavi_upozorenja&amp;param=efas">EFAS</a></li>
+                                    <li><a href="/infrastruktura.php?section=sustavi_upozorenja&amp;param=sava_sm_upozorenja">Sava SM2</a></li>
+                                    <li><a href="/infrastruktura.php?section=sustavi_upozorenja&amp;param=seeffgs">SEEFFGS</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Laboratoriji</h4>
+                                <ul>
+                                    <li><a href="/infrastruktura.php?section=laboratoriji&amp;param=kem_lab">Kemijski laboratorij</a></li>
+                                    <li><a href="/infrastruktura.php?section=laboratoriji&amp;param=kz_lab">Laboratorij za ispitivanje kvalitete zraka</a></li>
+                                    <li><a href="/infrastruktura.php?section=laboratoriji&amp;param=soul">Umjerni laboratorij</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                           <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Knjižnica</h4>
+                                <ul>
+                                    <li><a href="https://library.foi.hr/dhmz/index.php">Knjižnica DHMZ-a</a></li>
+				    <li><a href="/infrastruktura.php?section=knjiznica_dhmz&amp;param=znanstveni_radovi">Znanstveni radovi</a></li>
+                                    <li><a href="/infrastruktura.php?section=knjiznica_dhmz&amp;param=knjiznica_publikacije">Publikacije</a></li>
+                                    <li><a href="/infrastruktura.php?section=knjiznica_dhmz&amp;param=knjiznica_naputci_prirucnici">Naputci i priručnici</a></li>
+                                    <li><a href="/infrastruktura.php?section=knjiznica_dhmz&amp;param=knjiznica_aaiedu">AAI@EduHr</a></li>
+                                 </ul>
+                            </div><!-- /.fd-l-col-2 -->
+                         </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="infrastruktura-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+
+                    </div><!-- /.fd-l-container -->
+
+                    <div class="fd-l-container collapse" id="istrazivanje-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Istraživanje i razvoj</h4>
+                                <ul>
+                                    <li><a href="/istrazivanje.php?section=istrazivanje&amp;param=istrazivanje_razvoj">Istraživanje i razvoj</a></li>
+				    <li><a href="/istrazivanje.php?section=istrazivanje&amp;param=znanstveni_radovi">Znanstveni radovi</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Projekti</h4>
+                                <ul>
+                                    <li><a href="/istrazivanje.php?section=projekti&amp;param=projekti_u_tijeku">Projekti u tijeku</a></li>
+                                    <li><a href="/istrazivanje.php?section=projekti&amp;param=zavrseni_projekti">Završeni projekti</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                           <div class="fd-l-col--3">
+                                <h4 class="mega-menu__title">Suradnja</h4>
+                                <ul>
+                                    <li><a href="/istrazivanje.php?section=suradnja&amp;param=moa">Međunarodne organizacije i asocijacije</a></li>
+                                    <li><a href="/istrazivanje.php?section=suradnja&amp;param=medjunarodni_programi">Međunarodni programi</a></li>
+                                    <li><a href="/istrazivanje.php?section=suradnja&amp;param=domaca_suradnja">Domaća suradnja</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+ 
+                      </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="istrazivanje-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+
+                    </div><!-- /.fd-l-container -->
+
+
+                    <div class="fd-l-container collapse" id="proizvodi-menu">
+                        <div class="fd-l-row">
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Podaci i produkti</h4>
+                                <ul>
+                                    <li><a href="/proizvodi.php?section=podaci&amp;param=meteorologija">Meteorološki</a></li>
+                                    <li><a href="/proizvodi.php?section=podaci&amp;param=hidrologija">Hidrološki</a></li>
+                                    <li><a href="/proizvodi.php?section=podaci&amp;param=kvaliteta_zraka">Kvaliteta zraka</a></li>
+                                    <li><a href="/proizvodi.php?section=podaci&amp;param=xml_korisnici">XML za korisnike</a></li>
+									<li><a href="https://meteo.hr/proizvodi/AssetListaDHMZ_ver3_20260812.xlsx">Popis skupova podataka DHMZ-a (Asset lista)</a></li>
+                                </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Proizvodi i usluge</h4>
+                                <ul>
+                                    <li><a href="/proizvodi.php?section=proizvodi_usluge&amp;param=proizvodi">Proizvodi</a></li>
+                                    <li><a href="/proizvodi.php?section=proizvodi_usluge&amp;param=umjeravanje">Umjeravanje</a></li>
+                                    <li><a href="/proizvodi.php?section=proizvodi_usluge&amp;param=proizvodi_studije">Studije</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col-3">
+                                <h4 class="mega-menu__title">Katalog i zahtjevi</h4>
+                                <ul>
+                                    <li><a href="/proizvodi.php?section=katalog_zahtjevi&amp;param=katalog_cjenik">Katalog i cjenik</a></li>
+                                    <li><a href="/proizvodi.php?section=katalog_zahtjevi&amp;param=zahtjev_podaci_usluge">Zahtjevi za podacima i uslugama</a></li>
+                                    <li><a href="/proizvodi.php?section=katalog_zahtjevi&amp;param=zahtjev_posjet">Zahtjevi za posjet DHMZ-u</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col-3">
+                                <h4 class="mega-menu__title">Istraživanja i inovacije</h4>
+                                <ul>
+                                    <li><a href="/proizvodi.php?section=istrazivanja_inovacije&amp;param=proizvodi_istrazivanja_inovacije">Istraživanja i inovacije u DHMZ-u</a></li>
+                                    <li><a href="/proizvodi.php?section=istrazivanja_inovacije&amp;param=proizvodi_aplikacije">Aplikacije</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                            <div class="fd-l-col">
+                                <h4 class="mega-menu__title">Publikacije</h4>
+                                <ul>
+                                    <li><a href="/proizvodi.php?section=publikacije&amp;param=publikacije_publikacije_dhmz">Publikacije DHMZ-a</a></li>
+                                    <li><a href="/proizvodi.php?section=publikacije&amp;param=publikacije_naputci_prirucnici_dhmz">Naputci i priručnici DHMZ-a</a></li>
+                               </ul>
+                            </div><!-- /.fd-l-col-3 -->
+                        </div><!-- /.fd-l-row -->
+
+                        <a href="#" class="fd-c-button close-dropdown" data-toggle="proizvodi-menu">Zatvori <i class="mic fd-c-icon--arrow-up"></i></a>
+
+                    </div><!-- /.fd-l-container -->
+
+
+                </div><!--/.mega-menu-->
+
+            </div><!--/.main-nav__in-->
+        </section>
+
+    </header>
+
+
+
+    <nav id="mobile-nav" class="mobile-nav collapse">
+        <div class="fd-l-container">
+            <ul class="fd-c-nav fd-u-flex--column" id="mobile-nav-list">
+                <li class="fd-c-nav__item ">
+                    <a href="https://meteo.hr/index.php" class="fd-c-nav__link">Naslovnica</a>
+                </li>
+                <li class="fd-c-nav__item active">
+                    <a href="https://meteo.hr/podaci.php?section=podaci_vrijeme&amp;prikaz=abc" class="fd-c-nav__link">Podaci</a>
+                </li>
+                <li class="fd-c-nav__item ">
+                    <a href="https://meteo.hr/prognoze.php?section=prognoze_metp&amp;param=hrdanas" class="fd-c-nav__link">Prognoze</a>
+                </li>
+                <li class="fd-c-nav__item ">
+                    <a href="https://meteo.hr/klima.php?section=klima_pracenje&amp;param=srednja_temperatura" class="fd-c-nav__link">Klima</a>
+                </li>
+                 <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/mobile_objave.php?id=objave" class="fd-c-nav__link">Objave</a>
+                </li>
+                <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/mobile_objave.php?id=natjecaji" class="fd-c-nav__link">Zapošljavanje</a>
+                </li>
+                <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/mobile_objave.php?id=javna_nabava" class="fd-c-nav__link">Javna nabava</a>
+                </li>
+                <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/o_nama.php?section=naslovnica" class="fd-c-nav__link">O nama</a>
+                </li>
+               <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/o_nama.php?section=naslovnica&amp;param=adresar_kontakti_mobile" class="fd-c-nav__link">Kontakti</a>
+                </li>
+               <li class="fd-c-nav__item">
+                    <a href="https://meteo.hr/proizvodi.php?section=katalog_zahtjevi&amp;param=zahtjev_podaci_usluge" class="fd-c-nav__link">Zahtjevi za podacima i uslugama</a>
+                </li>
+               <!-- <li class="fd-c-nav__item">
+                    <a href="index_en.php" class="fd-c-nav__link">English</a>
+                </li>-->
+               <!-- <li class="fd-c-nav__item">
+                    <a data-toggle="collapse" data-effect="slide" href="#mobile-nav" aria-expanded="true" aria-controls="mobile-nav" class="fd-c-nav__link">Zatvori <i class="mic fd-c-icon--angle-up fd-u-float--right"></i></a>
+                </li>-->
+            </ul>
+        </div><!-- /.fd-l-container -->
+    </nav>
+
+<!-- dio koji se ubacuje u svim stranicama, crvena lajna -->
+
+    <section class="fd-u-fill--secondary fd-u-color--white fd-u-padding-y--1 fd-u-lg-padding-y--1 fd-u-font-size--small fd-u-md-font-size--base last-weather-alert">
+        <div class="fd-l-container">
+
+            <div class="fd-l-row fd-u-align-items--center fd-u-flex-wrap--nowrap weather-alert">
+                <div class="fd-l-col--auto fd-u-display--none fd-u-md-display--inline-block weather-alert__icon">
+                    <i class="mic fd-c-icon--2x fd-c-icon--exclamation-triangle"></i>
+                </div>
+                <div class="fd-l-col--auto fd-u-display--none fd-u-xl-display--inline-block weather-alert__title">
+                    <strong><a href="naslovnica-upozorenja-zupanije.php?tab=upozorenja" style="color: #ffffff;">Upozorenja</a></strong>
+                </div>
+
+        	<div class="fd-l-col--auto weather-alert__info">
+		  
+		                   <img src="assets/images/icons/alerts/vjetar-white.svg" alt="vjetar" class="fd-c-iconsvg fd-c-iconsvg--alert">
+
+		
+      	</div>
+		<div class="fd-l-col--auto fd-u-margin-left--auto weather-alert__button">
+         	  <a href="naslovnica-upozorenja-zupanije.php?tab=upozorenja&dan=1" class="fd-c-button fd-c-button--small fd-u-text-transform--uppercase fd-u-font-weight--bold btn-dark-trans">Otvori</a>
+      	</div>
+            </div><!--/.fd-l-row-->
+        </div><!-- /.fd-l-container -->
+    </section><!-- /.last-weather-alert -->
+
+    <section id="featured-nav__out" class="fd-u-fill--primary-lighter featured-nav">
+        <div class="fd-l-container">
+            <div class="fd-u-display--block fd-u-md-display--none fd-u-padding-y--1 featured-nav__header">
+                <div class="fd-l-row fd-u-align-items--center">		    
+                    <div class="fd-l-col--10">
+                        <span class="fd-u-color--primary">Temperatura mora</span>
+                    </div><!-- /.fd-l-col--10 -->
+                    <div class="fd-l-col--2 fd-u-text-align--right">
+                        <a id="featured-nav-toggle" data-toggle="collapse" data-effect="slide" href="#featured-nav__wrap" aria-expanded="false" aria-controls="featured-nav__wrap" class="mobile-menu-bars1"><i class="mic fd-c-icon--bars"></i></a>
+                    </div><!-- /.fd-l-col--2 -->
+                </div><!--/.fd-l-row-->
+            </div><!-- /.featured-nav__header -->
+           <div id="featured-nav__wrap" class="collapse fd-u-md-display--none">
+                <ul id="featured-nav__list" class="fd-c-nav fd-c-nav--tabs fd-c-nav--justified fd-u-flex--column fd-u-md-flex--row featured-nav__list">
+ 
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=hrvatska1_n&el=">Vrijeme u Hrvatskoj</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=amp&el=">Automatske postaje</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=europa_n&el=">Vrijeme u Europi</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=dnevext&el=tx">Dnevne ekstremne temperature</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=mop&el=">Meteorološko-oceanografske plutače</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link active" href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=more_n&el=">Temperatura mora</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=oborina&el=">Oborina</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=snijeg_n&el=">Visina snijega</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_vrijeme&param=webkam&el=">Web kamere</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_mjerenja&param=radari&el=kompozit">Radarske slike</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_mjerenja&param=satelit&el=MSG3">Satelitske slike </a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_mjerenja&param=mg&el=hrvatska">Pojava munja</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_agro&param=mjesecni_agro_bilten&el=">Mjesečni agrometeorološki bilten</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_agro&param=pozarind&el=">Indeks opasnosti od šumskog požara</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/kvaliteta_zraka.php?section=podaci_kz&param=&el=">Kvaliteta zraka</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_hidro&param=hidro_bilten&el=">Dnevni hidrološki izvještaj</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_hidro&param=vodostaj&el=">Podaci vodostaja</a>
+                    </li>
+                    <li class="fd-c-nav__item">
+                        <a class="fd-c-nav__link " href="//meteo.hr/podaci.php?section=podaci_hidro&param=temp_vode&el=">Temperature rijeka</a>
+                    </li>
+
+                </ul>
+            </div><!-- /#featured-nav__wrap -->
+        </div><!-- /.fd-l-container -->
+    </section>
+
+
+    <section id="page-meta" class="fd-l-col--12 fd-u-border-bottom--1 fd-u-border--gray-lighter fd-u-padding-y--1 fd-u-margin-bottom--2 fd-u-display--none fd-u-md-display--inline-block">
+        <div class="fd-l-container">
+            <div class="fd-l-row">
+
+                <div class="fd-l-col--12 fd-l-md-col--8 fd-l-lg-col--9">
+                    <ol class="fd-c-breadcrumb fd-u-margin-bottom--0">
+                        <li class="fd-c-breadcrumb__item"><a href="index.php">Naslovnica</a></li>
+                        <li class="fd-c-breadcrumb__item"><a href="#" class="toggle-dropdown " data-toggle="podaci-menu">Podaci</a></li>
+                        <li class="fd-c-breadcrumb__item"><a href="#" class="toggle-dropdown " data-toggle="podaci-menu">Podaci o vremenu</a></li>
+                        <!--<li class="fd-c-breadcrumb__item">Temperatura mora</li>-->
+                    </ol>
+                </div>
+
+            </div><!-- /.fd-l-row -->
+        </div><!-- /.fd-l-container -->
+    </section>
+
+    <section id="main-content" class="fd-u-padding-y--1">
+        <div class="fd-l-container">
+            <div class="fd-l-row">
+ 
+
+                <div id="primary" class="fd-l-col--12 fd-l-md-col--8 fd-l-lg-col--9 ">
+
+<div class="glavni__content">
+  <div class="fd-u-text-align--left">
+    <h4>Temperatura mora 10.12.2026.</h4> 
+    <hr>
+  </div></div>
+
+                    <table class="fd-c-table1 table--aktualni-podaci" id="table-aktualni-podaci">
+                      <thead>
+                          <tr>
+                              <th scope="col" class="fd-u-text-align--left">Postaja \ Termin mjerenja</th>
+                              <th scope="col" class="fd-u-text-align--left">06</th>
+                              <th scope="col" class="fd-u-text-align--left">07</th>
+                              <th scope="col" class="fd-u-text-align--left">10</th>
+                              <th scope="col" class="fd-u-text-align--left">13</th>
+                              <th scope="col" class="fd-u-text-align--left">14</th>
+                              <th scope="col" class="fd-u-text-align--left">16</th>
+                           </tr>
+                      </thead>
+                      <tbody>
+				<tr>
+                                <td class="fd-u-text-align--left">Božava 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">15.0</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">15.2</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Crikvenica* <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Dubrovnik <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">16.4</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                                <td class="fd-u-text-align--left">16.4</td>
+                                <td class="fd-u-text-align--left">16.4</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Komiža 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">16.6</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">16.8</td>
+                                <td class="fd-u-text-align--left">16.8</td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Mali Losinj <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">15.5</td>
+                                <td class="fd-u-text-align--left">15.5</td>
+                                <td class="fd-u-text-align--left">15.6</td>
+                                <td class="fd-u-text-align--left">15.7</td>
+                                <td class="fd-u-text-align--left">15.7</td>
+                                <td class="fd-u-text-align--left">15.7</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Malinska <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">13.7</td>
+                                <td class="fd-u-text-align--left">13.7</td>
+                                <td class="fd-u-text-align--left">13.8</td>
+                                <td class="fd-u-text-align--left">13.9</td>
+                                <td class="fd-u-text-align--left">13.9</td>
+                                <td class="fd-u-text-align--left">13.4</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Mljet-Malo jezero <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">12.7</td>
+                                <td class="fd-u-text-align--left">12.8</td>
+                                <td class="fd-u-text-align--left">12.7</td>
+                                <td class="fd-u-text-align--left">13.1</td>
+                                <td class="fd-u-text-align--left">13.1</td>
+                                <td class="fd-u-text-align--left">13.0</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Mljet-Veliko jezero <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">14.1</td>
+                                <td class="fd-u-text-align--left">14.3</td>
+                                <td class="fd-u-text-align--left">14.4</td>
+                                <td class="fd-u-text-align--left">14.7</td>
+                                <td class="fd-u-text-align--left">14.5</td>
+                                <td class="fd-u-text-align--left">-</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Mljet-otvoreno more <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">16.2</td>
+                                <td class="fd-u-text-align--left">16.2</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                                <td class="fd-u-text-align--left">16.4</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                                <td class="fd-u-text-align--left">16.3</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Opatija <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">12.9</td>
+                                <td class="fd-u-text-align--left">12.8</td>
+                                <td class="fd-u-text-align--left">12.1</td>
+                                <td class="fd-u-text-align--left">12.7</td>
+                                <td class="fd-u-text-align--left">12.8</td>
+                                <td class="fd-u-text-align--left">12.5</td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Pula 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">12.4</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Rab 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">12.3</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">13.0</td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Rovinj-Sv.Ivan n/p 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">14.0</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Split 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">15.0</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">14.5</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Šibenik 
+                                </td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">15.5</td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left"></td>
+                                <td class="fd-u-text-align--left">14.0</td>
+                                <td class="fd-u-text-align--left"></td>
+                            </tr>
+				<tr>
+                                <td class="fd-u-text-align--left">Zadar <sup>A</sup>
+                                </td>
+                                <td class="fd-u-text-align--left">13.9</td>
+                                <td class="fd-u-text-align--left">13.9</td>
+                                <td class="fd-u-text-align--left">13.7</td>
+                                <td class="fd-u-text-align--left">13.8</td>
+                                <td class="fd-u-text-align--left">14.1</td>
+                                <td class="fd-u-text-align--left">14.0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+		 <div class="fd-l-row fd-u-padding-top--2">
+                    <div class="fd-l-col--12 fd-l-md-col--9 fd-l-lg-col--10">
+			
+			<table class="fd-c-table1 table--aktualni-podaci" style="width:300px">
+
+			<tr><td width="10%"> - </td><td style="text-align:left">u kvaru</td></tr>
+
+			<tr><td width="10%">*</td><td style="text-align:left">servis plutače</td></tr>
+
+			<tr><td width="10%"><sup>A</sup></td><td style="text-align:left">plutača s osjetnikom za temperaturu mora</td></tr>
+
+			</table>
+
+                    </div><!-- /.fd-l-col--10 -->
+		</div>
+<div class="glavni__content fd-u-text-align--justify  fd-u-margin-top--4  fd-u-display--none fd-u-md-display--block">
+<h5 class="fd-u-margin-bottom--1 " style="font-weight: bold;" >Mjerenje površinske temperature mora</h5>
+
+
+<p><br>Na obalnim postajama (moru, jezerima, akumulacijskim bazenima) odabrati otvorenije mjesto gdje je dubina vode barem 1.8 m. Pomoću užeta spustiti termometar s oklopom približno 30 cm ispod vodene površine i tu ga zadržati tri minute. Zatim ga izvaditi i brzo očitati, vodeći računa da se pri čitanju ne učini pogreška zbog paralakse.</p>
+
+<p><a href="infrastruktura.php?section=mreze_postaja&param=pmm&el=tmore">Karta postaja koje mjere temperaturu mora &raquo;</a></p>
+
+</div>
+
+
+              </div><!-- /.primary -->
+ 
+
+                <div id="secondary" class="fd-l-col--12 fd-l-md-col--4 fd-l-lg-col--3 sidebar fd-u-display--none fd-u-md-display--inline-block">
+                    <aside class="widget" role="widget">
+                        <header class="widget__header">
+                            <h4 class="widget__title">
+                                Podaci o vremenu                            </h4>
+                        </header>
+
+                        <div class="widget__body">
+
+                            <ul class="fd-c-nav fd-u-flex--column fd-u-margin-bottom--3 fd-c-nav--bordered-y">
+
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=hrvatska1_n">Vrijeme u Hrvatskoj</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=amp">Automatske postaje</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=europa_n">Vrijeme u Europi</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=dnevext">Dnevne ekstremne temperature</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=mop">Meteorološko-oceanografske plutače</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link active" href="/podaci.php?section=podaci_vrijeme&param=more_n">Temperatura mora</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=oborina">Oborina</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=snijeg_n">Visina snijega</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=uvi">UV indeks</a>
+          </li>
+           <li class="fd-u-border-bottom--1 fd-u-border--gray-lighter "><a class="fd-c-nav__link " href="/podaci.php?section=podaci_vrijeme&param=webkam">Web kamere</a>
+          </li>
+
+                          </ul>
+
+                        </div><!--/.widget__body -->
+                    </aside>
+                </div><!-- /#secondary -->
+            </div><!-- /.fd-l-row -->
+        </div><!-- /.fd-l-container -->
+    </section>
+
+
+
+ 
+    <footer id="footer" class="fd-u-padding-y--1">
+        <section class="footer__top fd-u-padding-bottom--0 fd-u-display--none fd-u-lg-display--block">
+            <div class="fd-l-container">
+                <ul id="footer-nav__list" class="fd-c-nav fd-c-nav--justified fd-u-align-items--center footer-nav__list">
+                    <li class="fd-c-nav__item footer__logo">
+                        <a class="fd-c-nav__link fd-h1 fd-u-font-weight--semibold" href="//meteo.hr/">DHMZ</a>
+                    </li>
+                 <!--   <li class="fd-c-nav__item"><a href="/naslovnica-upozorenja.php?tab=upozorenja">Upozorenja</a></li>-->
+                    <li class="fd-c-nav__item"><a href="/naslovnica-upozorenja-zupanije.php?tab=upozorenja">Upozorenja</a></li>
+                    <li class="fd-c-nav__item"><a href="/index.php#objave">Objave</a></li>
+		    <li class="fd-c-nav__item"><a href="/o_nama.php?section=naslovnica&amp;param=proracun">Proračun</a></li>
+                    <li class="fd-c-nav__item"><a href="/objave_najave_natjecaji.php?section=onn&amp;param=natjecaji">Zapošljavanje</a></li>
+                </ul>
+            </div><!-- /.fd-l-container -->
+        </section>
+        <section class="footer__bottom fd-u-padding-top--0 fd-u-display--none fd-u-lg-display--block fd-u-lg-padding-top--1 fd-u-font-size--small">
+            <div class="fd-l-container">
+                <div class="fd-l-row">
+                    <div class="fd-l-col--12 fd-l-md-col--5">
+                        <p class="fd-u-text-align--center fd-u-md-text-align--left fd-u-padding-bottom--2 fd-u-md-padding-bottom--0"><a href="/o_nama.php?section=naslovnica&amp;param=uvjeti">&copy; DHMZ</a>  <span class="fd-u-display--block fd-u-lg-display--inline-block"><span class="fd-u-display--none fd-u-lg-display--inline-block">|&nbsp;</span><a href="/o_nama.php">O nama</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=uvjeti">Uvjeti korištenja</a>  |  <a href="/proizvodi.php?section=istrazivanja_inovacije&amp;param=proizvodi_aplikacije">Aplikacije</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=adresar_kontakti">Kontakti</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=pio">PiO</a>  |  <a href="/index_en.php">EN</a> </p> 
+                    </div><!-- /.fd-l-col-6 -->
+                    <div class="fd-l-col--12 fd-l-md-col--7">
+                        <p class="fd-u-text-align--center fd-u-md-text-align--right">
+                            Certifikat sustava upravljanja: <a href="//klima.hr/razno/o_nama/ISO-9001-C666382-0-hr-HR-20240311-20240311055852.pdf">C666382</a> | Potvrde o akreditaciji: <a href="//meteo.hr/kz/kem_lab/1427.pdf">1427</a> | <a href="//meteo.hr/kz/kem_lab/1505.pdf">1505</a>  |  <a href="//klima.hr/razno/metlab/2365.pdf">2365</a>&nbsp;&nbsp;&nbsp;Pratite nas:
+&nbsp;&nbsp;<a href="https://x.com/DHMZ_HR" ><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+&nbsp;&nbsp;<a href="https://www.youtube.com/channel/UCqOO-SG0P9J_eWZrI5HW-qA"><i class="mic fd-c-icon--youtube-play fd-c-icon--lg"></i></a>&nbsp;&nbsp;<a href="//meteo.hr/rss.xml"><i class="mic fd-c-icon--rss-square fd-c-icon--lg" aria-hidden="true"></i></a>
+                        </p>
+                    </div><!-- /.fd-l-col-6 -->
+                </div><!-- /.fd-l-row -->
+            </div><!-- /.fd-l-container -->
+        </section>
+
+
+	<!-- mobile verzija -->
+        <section class="footer__bottom fd-u-padding-top--0  fd-u-lg-display--none fd-u-display--block fd-u-font-size--small">
+            <div class="fd-l-container">
+                <div class="fd-l-row">
+                    <div class="fd-l-col--12 fd-l-md-col--5">
+                        <p class="fd-u-text-align--center fd-u-md-text-align--left fd-u-padding-bottom--2 fd-u-md-padding-bottom--0"><a href="/o_nama.php?section=naslovnica&amp;param=uvjeti">&copy; DHMZ</a>  <span class="fd-u-display--block fd-u-lg-display--inline-block"><span class="fd-u-display--none fd-u-lg-display--inline-block">|&nbsp;</span><a href="/o_nama.php">O nama</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=uvjeti">Uvjeti korištenja</a>  |  <a href="/proizvodi.php?section=istrazivanja_inovacije&amp;param=proizvodi_aplikacije">Aplikacije</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=adresar_kontakti_mobile">Kontakti</a>  |  <a href="/o_nama.php?section=naslovnica&amp;param=pio">PiO</a>  |  <a href="/index_en.php">EN</a> </p> 
+                    </div><!-- /.fd-l-col-6 -->
+                    <div class="fd-l-col--12 fd-l-md-col--7">
+                        <p class="fd-u-text-align--center fd-u-md-text-align--right">
+                            Certifikat sustava upravljanja: <a href="//klima.hr/razno/o_nama/ISO-9001-C666382-0-hr-HR-20240311-20240311055852.pdf">C666382</a> 
+							<br> Potvrde o akreditaciji: <a href="//meteo.hr/kz/kem_lab/1427.pdf">1427</a>  |  <a href="//meteo.hr/kz/kem_lab/1505.pdf">1505</a>  |  <a href="//klima.hr/razno/metlab/2365.pdf">2365</a>&nbsp;&nbsp;&nbsp;Pratite nas:&nbsp;<a href="https://x.com/DHMZ_HR" ><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>&nbsp;<a href="https://www.youtube.com/channel/UCqOO-SG0P9J_eWZrI5HW-qA"><i class="mic fd-c-icon--youtube-play fd-c-icon--lg"></i></a>&nbsp;<a href="//meteo.hr/rss.xml"><i class="mic fd-c-icon--rss-square fd-c-icon--lg" aria-hidden="true"></i></a>
+                        </p>
+                    </div><!-- /.fd-l-col-6 -->
+                </div><!-- /.fd-l-row -->
+            </div><!-- /.fd-l-container -->
+        </section>
+
+    </footer>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/galleria/1.5.7/galleria.min.js"></script>
+    <script src="assets/js/custom-scroll/jquery.mCustomScrollbar.concat.min.js"></script>
+    <script src="assets/js/fdf.js"></script>
+    <script src="assets/js/custom.js"></script>
+  <!-- <script src="fdaw/js/fdaw.dist.js"></script>-->
+   <script src="fdaw/js/fdaw.js"></script>
+   <script type="module" src="cookie-consent/cookieconsent.init.js"></script>
+
+
+
+
+    <script>
+    jQuery(document).ready(function($) {
+        $(".hours-browser-v2__hours-wrap").mCustomScrollbar({
+            axis : "x",
+            theme : "dark",
+            scrollButtons : {
+                enable : true
+            },
+            advanced : {
+                autoExpandHorizontalScroll:true
+            }
+        });
+    });
+    </script>
+
+<script>
+jQuery(document).ready(function($) {
+    $(".entry__content").fitVids();
+    $(".responsive-video").fitVids();
+});
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,114 @@
+---
+output:
+  word_document:
+    reference_docx: ../DZ1/DZ1_izvjestaj.docx
+---
+
+```{r postavke, include = FALSE}
+# Izvještaj: Knit -> DZ7_izvjestaj.docx, zatim DZ7_pdf.ps1 -> oblikovanje kao DZ1 i PDF
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+invisible(capture.output(source("DZ7.R", encoding = "UTF-8")))
+f <- function(x, d = 1) gsub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " "))
+b <- coef(trend)
+gradijent <- sqrt(b[["X"]]^2 + b[["Y"]]^2) * 1e5                  # °C na 100 km
+azimut <- (atan2(b[["X"]], b[["Y"]]) * 180 / pi + 360) %% 360     # smjer porasta T
+mo <- modeli
+dan <- "10. 12. 2026."                                            # odabrani dan (datum u DZ7.R)
+```
+
+::: {custom-style="DZ Ustanova"}
+TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI
+:::
+
+::: {custom-style="DZ Kolegij"}
+Usluge zasnovane na lokaciji
+:::
+
+::: {custom-style="DZ Naslov"}
+Domaća zadaća 7
+:::
+
+::: {custom-style="DZ Podnaslov"}
+Prostorna interpolacija temperature mora krigingom (R, gstat)
+:::
+
+::: {custom-style="DZ Podaci"}
+**Student:** Tin Brletić
+:::
+
+::: {custom-style="DZ Podaci"}
+Nastavnik: prof. dr. sc. Renato Filjar
+:::
+
+::: {custom-style="DZ Datum"}
+Rijeka, prosinac 2026.
+:::
+
+::: {custom-style="DZ Crta"}
+\
+:::
+
+# 1. Predstavljanje problema
+
+DHMZ mjeri temperaturu mora samo na nekoliko mjesta uz obalu, a usluge zasnovane na lokaciji (nautičari, turizam) trebaju vrijednost u bilo kojoj točki mora. Kriging je prostorna interpolacija u kojoj je prognoza u točki $s_0$ težinska suma mjerenja, $\hat{T}(s_0)=\sum_i\lambda_i T(s_i)$, a težine $\lambda_i$ određuju se iz variograma, koji opisuje kako razlika mjerenja raste s udaljenošću $h$:
+
+$$\gamma(h)=\frac{1}{2N(h)}\sum_{N(h)}\left[T(s_i)-T(s_j)\right]^2$$
+
+Kriging daje i varijancu pogreške $\sigma_K^2$, a time i 95 %-tno područje pouzdanosti $\hat{T}\pm1{,}96\,\sigma_K$. Zadatak je za `r dan` razviti model kriginga temperature mora u 13 h na mreži od 80 000 točaka u obalnom području RH te prikazati prognozu, varijancu i područje pouzdanosti.
+
+# 2. Metoda
+
+Korišteni su **R `r getRversion()`** i knjižnice **gstat** `r packageVersion("gstat")` (kriging), **sf** i **terra** (projekcija, mreža), **rvest**, **httr** i **jsonlite** (DHMZ, Nominatim) te **geodata** (GADM). Postupak u R skripti `DZ7.R`:
+
+1. Podaci: tablica *Temperatura mora* DHMZ-a (13 h) iz kopije stranice u arhivi Internet Archive od `r dan` (stranica prikazuje samo tekući dan); mjerenje ima `r nrow(podaci)` od `r nrow(tab)` postaja.
+2. Koordinate: Nominatim (za plutaču *Mljet – otvoreno more* otok Mljet), spremljene s mjerenjima u `DZ7_postaje.csv`, iz koje se podaci učitavaju i projiciraju u HTRS96/TM. Jezera na Mljetu zatvorena su i hladnija od otvorenog mora, pa nisu u modelu (n = `r nrow(M)`).
+3. Obalno područje: more do 12 NM (22,2 km) od kopna i otoka primorskih županija (`r f(povrsina_km2, 0)` km²); mreža ima `r f(n_tocaka, 0)` točaka s korakom `r f(h, 0)` m.
+4. Model: univerzalni kriging (`krige()`, kao na vježbama) s trendom `T13 ~ X + Y` i sferičnim variogramom ostataka (nugget 0, prag 0,8 °C², doseg 200 km) odabranim prema empirijskom variogramu i unakrsnoj validaciji; daje prognozu, varijancu i polu-širinu 95 %-tnog područja pouzdanosti 1,96 σ~K~.
+5. Vrednovanje: unakrsna validacija *leave-one-out* (`krige.cv()`) i usporedba s običnim krigingom i trendom (ME, RMSE, MSDR – srednji kvadrat standardiziranih pogrešaka, idealno 1).
+
+# 3. Rezultati
+
+```{r tablica_postaje}
+knitr::kable(data.frame(
+  `Br.` = seq_len(nrow(podaci)), `Postaja (DHMZ)` = podaci$naziv,
+  `Geografska širina φ [°]` = f(podaci$lat, 5), `Geografska dužina λ [°]` = f(podaci$lon, 5),
+  `T u 13 h [°C]` = f(podaci$T13, 1), `U modelu` = ifelse(podaci$u_modelu, "da", "ne (jezero)"),
+  check.names = FALSE),
+  align = "rlrrrl",
+  caption = sprintf("Tablica 1. Strukturirani podaci DZ7_postaje.csv: temperatura mora %s u 13 h (DHMZ) i koordinate (Nominatim, WGS84)", dan))
+```
+
+![Slika 1. a) Prognoza temperature mora univerzalnim krigingom (krugovi: postaje modela, ×: jezera na Mljetu); b) varijanca kriginga; c) polu-širina 95 %-tnog područja pouzdanosti; d) empirijski i modelni variogram ostataka trenda](DZ7_kriging.png){width=14.5cm}
+
+```{r tablica_model}
+knitr::kable(data.frame(
+  Model = c("Obični kriging", "Samo trend (regresija)", "Univerzalni kriging"),
+  Trend = mo$trend,
+  Variogram = c(sprintf("Sph, nugget %s, prag %s, doseg %s km", f(fit.ok$psill[1], 2),
+                        f(fit.ok$psill[2], 2), f(fit.ok$range[2] / 1000, 0)),
+                "samo nugget", "Sph, nugget 0, prag 0,8, doseg 200 km"),
+  `ME [°C]` = f(mo$ME, 2), `RMSE [°C]` = f(mo$RMSE, 2), MSDR = f(mo$MSDR, 2),
+  check.names = FALSE),
+  align = "lllrrr",
+  caption = sprintf("Tablica 2. Unakrsna validacija modela (leave-one-out, n = %d; standardna devijacija mjerenja %s °C)",
+                    nrow(M), f(sd(M$T13), 2)))
+```
+
+# 4. Interpretacija rezultata
+
+Trend 1. reda objašnjava `r f(100 * summary(trend)$r.squared, 0)` % varijabilnosti: temperatura raste za oko `r f(gradijent, 1)` °C na 100 km prema jugo-jugozapadu (azimut `r f(azimut, 0)`°), dakle duž obale prema jugu i od obale prema otvorenom moru. To je fizikalno očekivano za prosinac: plitki sjeverni Jadran i zatvoreni zaljevi i kanali (Opatija `r f(podaci$T13[podaci$postaja == "Opatija"], 1)` °C, Zadar `r f(podaci$T13[podaci$postaja == "Zadar"], 1)` °C) hlade se brže od otvorenog mora (Komiža `r f(podaci$T13[podaci$postaja == "Komiža"], 1)` °C). S `r nrow(M)` točaka (`r choose(nrow(M), 2)` parova) empirijski variogram je nestabilan, pa je model variograma odabran unakrsnom validacijom: univerzalni kriging ima najmanju pogrešku (RMSE `r f(mo$RMSE[3], 2)` °C, prema `r f(mo$RMSE[2], 2)` °C samog trenda i `r f(mo$RMSE[1], 2)` °C običnog kriginga), bez sustavnog odstupanja (ME `r f(mo$ME[3], 2)` °C), a MSDR ≈ `r f(mo$MSDR[3], 1)` pokazuje da varijanca kriginga odgovara stvarnim pogreškama.
+
+Varijanca kriginga ne ovisi o izmjerenim vrijednostima, nego o rasporedu postaja i variogramu: najmanja je uz postaje, a raste s udaljenošću od njih (slika 1b). Polu-širina 95 %-tnog područja pouzdanosti iznosi `r f(raspon[1, 3], 1)`–`r f(raspon[2, 3], 1)` °C, a do ±1 °C je na `r f(100 * udio_ci1, 0)` % obalnog mora, ponajprije u kanalima između postaja od Kvarnera do Dubrovnika. Najnepouzdanija je prognoza uz zapadnu obalu Istre i oko Palagruže, daleko od postaja, gdje je ona ekstrapolacija linearnog trenda: na `r f(100 * udio_izvan, 0)` % područja prognoza je izvan raspona mjerenja (`r f(min(M$T13), 1)`–`r f(max(M$T13), 1)` °C), a oko Palagruže doseže `r f(raspon[2, 1], 1)` °C, što je vjerojatno previše za prosinac. Za takva područja potrebne su dodatne postaje (Pula, Rovinj, Rab i Šibenik u 13 h nemaju mjerenje).
+
+# 5. Zaključak
+
+Za `r dan` univerzalni kriging s linearnim trendom i sferičnim variogramom daje prognozu temperature mora u 13 h na `r f(n_tocaka, 0)` točaka obalnog područja RH uz pogrešku unakrsne validacije RMSE `r f(mo$RMSE[3], 2)` °C, bolju od običnog kriginga i samog trenda. Prognoza je pouzdana između postaja i uz obalu, gdje je 95 %-tno područje pouzdanosti uglavnom do ±1 °C, a daleko od postaja ona je ekstrapolacija trenda s područjem pouzdanosti do ±`r f(raspon[2, 3], 1)` °C. Mreža od samo `r nrow(M)` postaja najveće je ograničenje modela.
+
+# Prilozi
+
+Predane datoteke (direktorij DZ7):
+
+- `DZ7.R` – R skripta;
+- `DZ7_postaje.csv` – strukturirani podaci: postaje, koordinate i temperatura mora (tablica 1);
+- `DZ7_model.csv` – unakrsna validacija modela (tablica 2);
+- `DZ7_kriging.png` – slika 1.
