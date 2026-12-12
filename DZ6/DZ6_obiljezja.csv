@@ -1,0 +1,5 @@
+"id","objekt","x_mm","y_mm","povrsina_mm2","povrsina_konv_ljuske_mm2","opseg_mm","duljina_mm","sirina_mm","omjer_duljina_sirina","cirkularnost_norm","solidnost","ekscentricitet","izduzenost"
+3,"Škare",154.6,220.3,5233,10111,579.8,208.8,78.8,2.65,0.248,0.518,0.956,0.628
+2,"Rubikova kocka 2x2",62.2,77.1,3653,3669,238.4,62.6,60.7,1.03,0.801,0.996,0.387,0.116
+4,"Tehnička olovka",61.5,212.8,2043,2258,341.2,137.4,19.7,6.96,0.216,0.905,0.984,0.856
+1,"Drvena olovka",130.7,87.8,1349,1419,358.7,169.8,9.2,18.44,0.128,0.951,0.997,0.946

@@ -1,0 +1,96 @@
+---
+output:
+  word_document:
+    reference_docx: ../DZ1/DZ1_izvjestaj.docx
+---
+
+```{r postavke, include = FALSE}
+# Izvještaj: Knit -> DZ6_izvjestaj.docx, zatim DZ6_pdf.ps1 -> oblikovanje kao DZ1 i PDF
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+invisible(capture.output(source("DZ6.R", encoding = "UTF-8")))
+f <- function(x, d = 1) gsub("-", "−", formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " "))
+o <- obiljezja
+p <- function(ime, stupac) o[[stupac]][o$objekt == ime]
+razlika_mjerila <- 100 * abs(mm_px_sirina / mm_px_visina - 1)
+```
+
+::: {custom-style="DZ Ustanova"}
+TEHNIČKI FAKULTET SVEUČILIŠTA U RIJECI
+:::
+
+::: {custom-style="DZ Kolegij"}
+Usluge zasnovane na lokaciji
+:::
+
+::: {custom-style="DZ Naslov"}
+Domaća zadaća 6
+:::
+
+::: {custom-style="DZ Podnaslov"}
+Izdvajanje obilježja predmeta s vlastite fotografije (R, pliman)
+:::
+
+::: {custom-style="DZ Podaci"}
+**Student:** Tin Brletić
+:::
+
+::: {custom-style="DZ Podaci"}
+Nastavnik: prof. dr. sc. Renato Filjar
+:::
+
+::: {custom-style="DZ Datum"}
+Rijeka, prosinac 2026.
+:::
+
+::: {custom-style="DZ Crta"}
+\
+:::
+
+# 1. Predstavljanje problema
+
+Izdvajanje obilježja (engl. *feature extraction*) postupak je računalnog vida u kojem se digitalna slika segmentira na predmete i pozadinu, a za svaki predmet računaju se brojčana obilježja: položaj, površina $A$, opseg $P$, duljina, širina i pokazatelji oblika, poput normirane cirkularnosti $C=4\pi A/P^2$ (krug = 1) i solidnosti $S=A/A_{k}$, omjera površine predmeta i njegove konveksne ljuske. Na tim se obilježjima temelje prepoznavanje i razvrstavanje predmeta, npr. na snimkama kamere ili u daljinskim istraživanjima. Zadatak je R skriptu s vježbi (knjižnica **pliman**: `image_import()`, `analyze_objects()`, `object_contour()`, `plot_contour()`) prilagoditi za analizu vlastite digitalne fotografije te rezultate raspraviti.
+
+# 2. Metoda
+
+Fotografija `DZ6_fotografija.jpg` (`r W` × `r H` px, snimljena mobitelom odozgo pri sobnom svjetlu) prikazuje četiri predmeta na listu papira A4: Rubikovu kocku 2×2, drvenu olovku, tehničku olovku i škare. Korišteni su **R `r getRversion()`**, **pliman** `r packageVersion("pliman")` i **EBImage** `r packageVersion("EBImage")`. Zadani indeks segmentacije (`NB`) i ostali isprobani indeksi (`B`, `S`, `BI`, `L*`, `GRAY`, `SCI`) nisu odvojili sve predmete: bijelo tijelo tehničke olovke ima boju papira, sječiva škara odražavaju svjetlo, a papir je gore desno u toploj sjeni. Zato je skripta `DZ6.R` proširena:
+
+1. Mjerilo: rubovi lista A4 nađeni su kao najveći skok svjetline (`r f(sirina_px, 0)` × `r f(visina_px, 0)` px), što daje `r f(mm_px_sirina, 4)` mm/px iz širine i `r f(mm_px_visina, 4)` mm/px iz visine (razlika `r f(razlika_mjerila, 1)` %).
+2. Slika je obrezana na papir i smanjena na 50 % (`r nx` × `r ny` px, piksel `r f(mm_px, 3)` mm).
+3. Korekcija osvjetljenja: svaki kanal podijeljen je procijenjenom pozadinom (polinom 3. stupnja po x i y, iterativno prilagođen samo pikselima papira), pa je papir jednoliko bijel.
+4. Segmentacija: predmet je piksel čija je boja udaljena od bijele više od `r f(prag, 1)`; maska je očišćena morfološkim zatvaranjem i otvaranjem, šupljine uže od 10 mm su popunjene (bijelo tijelo tehničke olovke), a otvori za prste na škarama ostaju. Uklonjene su mrlje manje od 1 cm² (tekst koji se vidi kroz papir) i mrlje uz rub manje od 5 cm² (kut papira).
+5. Obilježja: `analyze_objects()` nad binarnom slikom (`watershed = FALSE`, jer se predmeti ne dodiruju) i konture `plot_contour()`. Duljina i širina određene su iz najmanjeg opisanog pravokutnika, a sve vrijednosti pretvorene su u mm.
+
+# 3. Rezultati
+
+![Slika 1. a) Fotografija s konturama izdvojenih predmeta (brojevi kao u tablici 1); b) slika nakon korekcije osvjetljenja; c) binarna maska predmeta](DZ6_analiza.png){width=16cm}
+
+```{r tablica_obiljezja}
+knitr::kable(data.frame(
+  `Br.` = o$id, Predmet = o$objekt,
+  `Površina [cm²]` = f(o$povrsina_mm2 / 100, 1), `Opseg [cm]` = f(o$opseg_mm / 10, 1),
+  `Duljina [cm]` = f(o$duljina_mm / 10, 1), `Širina [cm]` = f(o$sirina_mm / 10, 2),
+  `Omjer D/Š` = f(o$omjer_duljina_sirina, 2), `Cirkularnost C` = f(o$cirkularnost_norm, 3),
+  `Solidnost S` = f(o$solidnost, 3), `Ekscentricitet` = f(o$ekscentricitet, 3),
+  check.names = FALSE),
+  align = "rlrrrrrrrr",
+  caption = "Tablica 1. Obilježja predmeta DZ6_obiljezja.csv (pliman; mjerilo iz lista A4)")
+```
+
+# 4. Interpretacija rezultata
+
+Prilagođena skripta izdvojila je sva četiri predmeta, a obilježja oblika jasno ih razlikuju. Kocka je kompaktna (omjer D/Š `r f(p("Rubikova kocka 2x2", "omjer_duljina_sirina"), 2)`, C = `r f(p("Rubikova kocka 2x2", "cirkularnost_norm"), 2)`, što je blizu vrijednosti π/4 ≈ 0,79 za kvadrat, a S ≈ 1). Drvena olovka najizduženija je (D/Š = `r f(p("Drvena olovka", "omjer_duljina_sirina"), 1)`, ekscentricitet ≈ 1). Tehnička olovka manje je izdužena i manje solidna (S = `r f(p("Tehnička olovka", "solidnost"), 2)`) zbog kopče, a škare imaju najmanju solidnost (S = `r f(p("Škare", "solidnost"), 2)`): zbog otvora za prste i konkavnog oblika površina im je oko upola manja od konveksne ljuske (`r f(p("Škare", "povrsina_mm2") / 100, 0)` prema `r f(p("Škare", "povrsina_konv_ljuske_mm2") / 100, 0)` cm²). Stoga su cirkularnost, solidnost i omjer duljine i širine dovoljni za automatsko imenovanje predmeta u skripti.
+
+Mjerilo iz lista A4 u širini i visini razlikuje se samo `r f(razlika_mjerila, 1)` %, pa je perspektivna distorzija mala: na duljini drvene olovke to je oko `r f(razlika_mjerila / 100 * p("Drvena olovka", "duljina_mm"), 0)` mm. Kocka je jedini izrazito trodimenzionalni predmet: na snimci se uz gornju plohu vide i bočne plohe te sjena, pa je njezin obris od `r f(p("Rubikova kocka 2x2", "duljina_mm") / 10, 1)` × `r f(p("Rubikova kocka 2x2", "sirina_mm") / 10, 1)` cm veći od stvarne gornje plohe. Rubovi su određeni s nesigurnošću od oko ±1 piksela (±`r f(mm_px, 2)` mm) zbog zamućenja, što je kod širine drvene olovke oko `r f(100 * mm_px / p("Drvena olovka", "sirina_mm"), 0)` %. Drška škara doseže donji rub papira, pa je obris na rubu slike odrezan za najviše oko 2 mm. Rezultati pokazuju da točnost računalnog vida ovisi o kontrastu predmeta i podloge te o jednolikom osvjetljenju: bez korekcije osvjetljenja zadana metoda knjižnice pliman ne bi izdvojila bijelu tehničku olovku i srebrna sječiva škara.
+
+# 5. Zaključak
+
+Skripta s vježbi prilagođena je vlastitoj fotografiji uz mjerilo iz lista A4, korekciju neravnomjernog osvjetljenja i vlastitu segmentaciju, nakon čega su `analyze_objects()` i `plot_contour()` izdvojili sva četiri predmeta i njihova obilježja u milimetrima. Izduženost, cirkularnost i solidnost dovoljne su za razlikovanje predmeta, a točnost mjerenja ograničavaju trodimenzionalni oblik kocke, odsjaji i slab kontrast bijelih predmeta na bijeloj podlozi. Za preciznija mjerenja potrebni su kontrastna podloga, difuzno osvjetljenje i kamera usporedna s podlogom.
+
+# Prilozi
+
+Predane datoteke (direktorij DZ6):
+
+- `DZ6.R` – R skripta;
+- `DZ6_fotografija.jpg` – analizirana fotografija;
+- `DZ6_obiljezja.csv` – obilježja predmeta (tablica 1);
+- `DZ6_analiza.png` – slika 1.
